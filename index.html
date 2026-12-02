@@ -1,0 +1,3506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作家ガチャ｜純文学・文学賞カプセルトイ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Shippori Mincho & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --washi-bg: #FAF6F0;
+      --washi-card: #FFFDF9;
+      --ink-dark: #1E1B18;
+      --ink-muted: #5C554E;
+      --gold-foil: #C59B27;
+      --vermilion: #C83C2B;
+    }
+
+    body {
+      background-color: var(--washi-bg);
+      color: var(--ink-dark);
+      font-family: 'Noto Sans JP', sans-serif;
+      background-image: 
+        radial-gradient(rgba(197, 155, 39, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(30, 27, 24, 0.04) 1px, transparent 0);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      overflow-x: hidden;
+    }
+
+    .font-serif-jp {
+      font-family: 'Shippori Mincho', serif;
+    }
+
+    /* Gacha Machine & 3D Capsule Aesthetics */
+    .gacha-dome {
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 45%, rgba(220,212,200,0.45) 100%);
+      box-shadow: 
+        inset 0 12px 28px rgba(255,255,255,0.9),
+        inset 0 -16px 24px rgba(30,27,24,0.12),
+        0 10px 25px rgba(30,27,24,0.12);
+      backdrop-filter: blur(2px);
+    }
+
+    .gacha-body {
+      background: linear-gradient(145deg, #D94330 0%, #B82E1E 60%, #962215 100%);
+      box-shadow: 
+        inset 0 3px 6px rgba(255,255,255,0.35),
+        inset 0 -6px 14px rgba(0,0,0,0.35),
+        0 16px 32px rgba(30,27,24,0.2);
+    }
+
+    .capsule-mini {
+      border-radius: 9999px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset -3px -4px 8px rgba(0,0,0,0.25), 0 4px 6px rgba(0,0,0,0.18);
+    }
+    .capsule-mini::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 50%;
+      background: rgba(255,255,255,0.42);
+      border-bottom: 1.5px solid rgba(255,255,255,0.65);
+    }
+    .capsule-mini::after {
+      content: '';
+      position: absolute;
+      top: 14%; left: 18%; width: 28%; height: 18%;
+      background: rgba(255,255,255,0.75);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+    }
+
+    /* Main Interactive Capsule */
+    .hero-capsule {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .capsule-top {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 52%;
+      border-radius: 70px 70px 6px 6px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.2) 55%, rgba(200,200,200,0.35) 100%);
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: inset 0 8px 14px rgba(255,255,255,0.9), 0 4px 10px rgba(0,0,0,0.15);
+      z-index: 2;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+    }
+    .capsule-top::after {
+      content: '';
+      position: absolute;
+      top: 14px; left: 24px; width: 38px; height: 18px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+      transform: rotate(-28deg);
+    }
+
+    .capsule-bottom {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 52%;
+      border-radius: 6px 6px 70px 70px;
+      box-shadow: inset -8px -12px 20px rgba(0,0,0,0.28), inset 6px 4px 12px rgba(255,255,255,0.35), 0 12px 24px rgba(0,0,0,0.25);
+      z-index: 1;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+    }
+
+    .capsule-cracked .capsule-top {
+      transform: translate(-45px, -65px) rotate(-32deg);
+      opacity: 0;
+    }
+    .capsule-cracked .capsule-bottom {
+      transform: translate(45px, 65px) rotate(28deg);
+      opacity: 0;
+    }
+
+    /* Animations */
+    @keyframes machineShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-4px, -2px) rotate(-1deg); }
+      30% { transform: translate(4px, 2px) rotate(1deg); }
+      45% { transform: translate(-3px, 2px) rotate(-0.8deg); }
+      60% { transform: translate(3px, -2px) rotate(0.8deg); }
+      75% { transform: translate(-2px, 1px) rotate(-0.4deg); }
+    }
+    .animate-shake {
+      animation: machineShake 0.55s ease-in-out;
+    }
+
+    @keyframes crankSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-crank {
+      animation: crankSpin 0.6s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    }
+
+    @keyframes capsuleDropBounce {
+      0% { transform: translateY(-90px) scale(0.45) rotate(-120deg); opacity: 0; }
+      45% { transform: translateY(12px) scale(1.05) rotate(15deg); opacity: 1; }
+      65% { transform: translateY(-16px) scale(0.97) rotate(-8deg); }
+      82% { transform: translateY(4px) scale(1.01) rotate(3deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-capsule-drop {
+      animation: capsuleDropBounce 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardReveal {
+      0% { transform: scale(0.86) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-card-reveal {
+      animation: cardReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-4px) rotate(calc(var(--rot, 0deg) + 6deg)); }
+    }
+    .capsule-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Gold Foil Border & Paper Texture */
+    .literary-card {
+      background-color: var(--washi-card);
+      border: 1.5px solid #DFD3C3;
+      box-shadow: 0 20px 45px -12px rgba(30, 27, 24, 0.18), 0 4px 12px rgba(30, 27, 24, 0.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1EAE0; }
+    ::-webkit-scrollbar-thumb { background: #C7B9A5; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A6957E; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E5DCCF]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-[#C83C2B] text-white flex items-center justify-center shadow-sm border border-[#E6B84C]">
+          <i class="fa-solid fa-book-open text-sm"></i>
+        </div>
+        <div>
+          <h1 class="font-serif-jp font-extrabold text-lg sm:text-xl tracking-wider text-[#1E1B18] leading-none">
+            作家ガチャ
+          </h1>
+          <p class="text-[10px] sm:text-xs text-[#6E655D] mt-0.5 tracking-wide">純文学・主要文学賞カプセルトイ</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Collection, Reading List, Sound -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="btn-open-collection" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D8CCB8] hover:border-[#C59B27] text-xs sm:text-sm font-medium shadow-sm transition active:scale-95">
+          <i class="fa-solid fa-book-bookmark text-[#C59B27]"></i>
+          <span>作家図鑑</span>
+          <span id="collection-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-[#F3ECE1] text-[#1E1B18] font-bold">0/0</span>
+        </button>
+
+        <button id="btn-open-reading" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D8CCB8] hover:border-[#C83C2B] text-xs sm:text-sm font-medium shadow-sm transition active:scale-95">
+          <i class="fa-solid fa-bookmark text-[#C83C2B]"></i>
+          <span class="hidden sm:inline">読みたい本</span>
+          <span id="reading-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-[#FDECE9] text-[#C83C2B] font-bold">0</span>
+        </button>
+
+        <button id="btn-toggle-sound" aria-label="効果音切替" class="w-9 h-9 rounded-full bg-white border border-[#D8CCB8] hover:bg-[#F5EFE6] flex items-center justify-center text-[#5C554E] shadow-sm transition active:scale-95" title="効果音 ON/OFF">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col items-center">
+
+    <!-- Completely Random Banner -->
+    <section class="w-full mb-5">
+      <div class="bg-white/85 border border-[#E5DCCF] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FAF6F0] border border-[#C59B27] text-[#C59B27] text-xs">
+            <i class="fa-solid fa-shuffle"></i>
+          </span>
+          <span class="font-serif-jp font-bold text-xs sm:text-sm text-[#1E1B18]">
+            完全ランダム排出モード
+          </span>
+          <span class="hidden sm:inline text-xs text-[#6E655D]">
+            — 芥川賞・三島賞・谷崎賞・野間文芸賞・読売文学賞・泉鏡花賞・各種新人賞など純文学の精鋭がランダムに出現
+          </span>
+        </div>
+        <span id="pool-count-label" class="text-xs font-bold text-[#6E655D] bg-[#F5EFE6] px-2.5 py-1 rounded-full">
+          収録: 全95作家
+        </span>
+      </div>
+    </section>
+
+    <!-- Interactive Gacha Machine & Stage -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Physical Gachapon Machine -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div id="gacha-machine" class="relative w-full max-w-[330px] flex flex-col items-center select-none">
+          
+          <!-- Top Cap -->
+          <div class="w-40 h-5 bg-gradient-to-r from-[#B82E1E] via-[#E04D3B] to-[#962215] rounded-t-2xl border-b-2 border-[#7A190E] shadow-md z-10"></div>
+
+          <!-- Transparent Globe Dome -->
+          <div class="gacha-dome relative w-64 h-56 sm:w-72 sm:h-60 rounded-t-[130px] rounded-b-[44px] border-2 border-white/80 overflow-hidden flex items-end justify-center p-3">
+            <!-- Dome Glass Reflection -->
+            <div class="absolute top-5 left-7 w-14 h-24 bg-white/45 rounded-full -rotate-25 pointer-events-none blur-[1px]"></div>
+            
+            <!-- Capsule Pile Inside Dome -->
+            <div id="dome-capsules" class="relative w-full h-full">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Vintage Signboard inside glass -->
+            <div class="absolute top-3 bg-[#FFFDF9]/90 border border-[#C59B27] px-3 py-0.5 rounded-full shadow-sm pointer-events-none">
+              <span class="font-serif-jp font-bold text-[11px] tracking-widest text-[#1E1B18]">純文学作家ガチャ</span>
+            </div>
+          </div>
+
+          <!-- Machine Lower Metal/Red Body -->
+          <div class="gacha-body w-72 sm:w-80 rounded-3xl p-4 pt-3 -mt-3 border-2 border-[#8F1F12] flex flex-col items-center relative z-10">
+            
+            <!-- Coin Slot & Price Plate -->
+            <div class="w-full flex items-center justify-between px-3 py-1.5 bg-[#FFFDF9] rounded-xl border border-[#D8CCB8] shadow-inner mb-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#C59B27]"></span>
+                <span class="font-serif-jp font-bold text-xs text-[#1E1B18]">一期一会の純文学</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] text-[#6E655D]">完全ランダム</span>
+                <div class="w-1.5 h-5 bg-[#2A2623] rounded-full border border-gray-400"></div>
+              </div>
+            </div>
+
+            <!-- Middle Row: Crank Handle + Exit Chute -->
+            <div class="w-full flex items-center justify-between gap-3 px-1">
+              
+              <!-- Rotary Crank Handle -->
+              <div class="flex flex-col items-center">
+                <button id="gacha-crank-btn" aria-label="ハンドルを回す" class="group relative w-24 h-24 rounded-full bg-gradient-to-b from-[#F4EFE6] to-[#D6CBB9] border-4 border-[#B8A992] shadow-lg flex items-center justify-center cursor-pointer active:scale-95 transition">
+                  <div id="crank-bar" class="w-20 h-5 bg-gradient-to-r from-[#FFFFFF] via-[#E8DFD1] to-[#CFC3B0] rounded-full border border-[#9E8F78] shadow-md flex items-center justify-between px-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#C83C2B]"></span>
+                    <span class="font-serif-jp text-[10px] font-bold text-[#1E1B18] tracking-tighter">回す</span>
+                    <span class="w-2 h-2 rounded-full bg-[#C83C2B]"></span>
+                  </div>
+                </button>
+                <span class="text-[10px] text-white/90 mt-1 font-medium">クリックで回転</span>
+              </div>
+
+              <!-- Capsule Exit Chute -->
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full h-24 bg-[#1E1B18] rounded-2xl border-4 border-[#D6CBB9] shadow-inner relative overflow-hidden flex items-center justify-center">
+                  <!-- Chute Flap -->
+                  <div class="absolute top-0 inset-x-0 h-5 bg-gradient-to-b from-black/80 to-transparent z-10"></div>
+                  <div id="chute-capsule-preview" class="opacity-0 transition-all duration-300">
+                    <!-- Mini capsule appears briefly when dropping -->
+                  </div>
+                  <span class="text-[10px] text-stone-500 font-serif-jp tracking-widest">取出口</span>
+                </div>
+                <span class="text-[10px] text-white/90 mt-1 font-medium">カプセル排出</span>
+              </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full grid grid-cols-5 gap-2 mt-4">
+              <button id="btn-pull-1" class="col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-b from-[#F6D365] to-[#D4A017] hover:from-[#F9DC7A] hover:to-[#DFAC20] text-[#1E1B18] font-serif-jp font-extrabold text-sm sm:text-base shadow-md border border-[#FFF3C4] flex items-center justify-center gap-1.5 transition active:translate-y-0.5 cursor-pointer">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>ガチャを回す！</span>
+              </button>
+              <button id="btn-pull-10" class="col-span-2 py-2.5 px-2 rounded-xl bg-[#1E1B18] hover:bg-[#332E29] text-[#F6D365] font-serif-jp font-bold text-xs sm:text-sm shadow-md border border-[#C59B27]/50 flex items-center justify-center gap-1 transition active:translate-y-0.5 cursor-pointer">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>10連ガチャ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Machine Base Feet -->
+          <div class="w-64 h-3 bg-[#1E1B18] rounded-b-xl shadow-md"></div>
+        </div>
+
+        <!-- Capsule Color Legend -->
+        <div class="w-full max-w-[330px] mt-4 bg-white/80 rounded-2xl p-3 border border-[#E5DCCF]">
+          <p class="text-[11px] font-bold text-[#6E655D] mb-2">カプセル色と代表受賞歴の目安</p>
+          <div id="legend-grid" class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Capsule Opening Stage & Author Reveal Card -->
+      <div class="lg:col-span-7 w-full">
+        <div id="stage-container" class="min-h-[430px] rounded-3xl bg-[#FFFDF9]/80 border-2 border-dashed border-[#D8CCB8] p-5 sm:p-7 flex flex-col items-center justify-center relative overflow-hidden transition-all">
+          
+          <!-- Confetti Canvas Overlay -->
+          <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+          <!-- State 1: Idle Welcome Prompt -->
+          <div id="stage-idle" class="text-center max-w-md py-8">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#F5EFE6] border border-[#DFD3C3] flex items-center justify-center text-[#C59B27] text-2xl shadow-inner">
+              <i class="fa-solid fa-feather-pointed"></i>
+            </div>
+            <h2 class="font-serif-jp font-bold text-xl sm:text-2xl text-[#1E1B18] mb-2">
+              まだ見ぬ純文学と作家に出会う
+            </h2>
+            <p class="text-sm text-[#5C554E] leading-relaxed mb-5">
+              左のハンドルまたは「ガチャを回す！」を押すと、多彩な純文学賞の受賞作家から完全ランダムでカプセルが排出されます。カプセルを開けて受賞歴とおすすめ作品をチェックしましょう。
+            </p>
+            <div class="inline-flex items-center gap-2 text-xs text-[#6E655D] bg-[#F5EFE6] px-3.5 py-2 rounded-full">
+              <i class="fa-brands fa-wikipedia-w"></i>
+              <span>Wikipedia概要自動取得＆作家図鑑で受賞歴一覧</span>
+            </div>
+          </div>
+
+          <!-- State 2: Dropped Capsule Ready to Open -->
+          <div id="stage-capsule" class="hidden flex-col items-center justify-center py-6 text-center z-20">
+            <span id="capsule-award-hint" class="px-3.5 py-1 rounded-full text-xs font-bold mb-5 shadow-sm border">
+              純文学カプセル
+            </span>
+
+            <div id="interactive-capsule" class="hero-capsule mb-5" role="button" tabindex="0" aria-label="カプセルを開ける">
+              <div id="capsule-top-half" class="capsule-top"></div>
+              <div id="capsule-bottom-half" class="capsule-bottom bg-amber-500"></div>
+              <!-- Inner glow core -->
+              <div class="absolute inset-4 rounded-full bg-white/60 blur-md z-0"></div>
+            </div>
+
+            <p class="font-serif-jp font-bold text-base sm:text-lg text-[#1E1B18] animate-pulse">
+              カプセルをタップして開封！
+            </p>
+            <button id="btn-force-open" class="mt-3 text-xs text-[#6E655D] underline hover:text-[#1E1B18]">
+              すぐに中身を見る
+            </button>
+          </div>
+
+          <!-- State 3: Single Author Card Reveal -->
+          <div id="stage-card" class="hidden w-full z-20">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- State 4: 10-Pull Results Grid -->
+          <div id="stage-ten-pull" class="hidden w-full z-20">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal: Collection Book (作家図鑑) -->
+  <div id="modal-collection" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#FAF6F0] w-full max-w-4xl max-h-[88vh] rounded-3xl border-2 border-[#D8CCB8] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-[#E5DCCF] flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-serif-jp font-extrabold text-lg sm:text-xl text-[#1E1B18] flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-[#C59B27]"></i>
+            <span>純文学 作家図鑑</span>
+          </h2>
+          <p id="collection-progress-text" class="text-xs text-[#6E655D] mt-0.5">発見済み: 0 / 95 作家 (0%)</p>
+        </div>
+        <button id="btn-close-collection" class="w-9 h-9 rounded-full bg-[#F5EFE6] hover:bg-[#E8DFD1] flex items-center justify-center text-[#1E1B18] cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Search & Award Filter Controls inside Collection -->
+      <div class="px-5 py-3 bg-[#F5EFE6] border-b border-[#E5DCCF] space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#8C8177]"></i>
+            <input
+              id="collection-search-input"
+              type="text"
+              placeholder="発見済みの作家名・作品名・賞名で検索..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-full bg-white border border-[#D8CCB8] text-xs text-[#1E1B18] focus:outline-none focus:border-[#C59B27]"
+            >
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-[#4A433C] font-medium cursor-pointer select-none px-2">
+            <input id="collection-only-unlocked" type="checkbox" class="rounded accent-[#C83C2B]">
+            <span>発見済みのみ表示</span>
+          </label>
+        </div>
+
+        <div id="collection-filter-bar" class="flex flex-wrap gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Grid of Authors -->
+      <div id="collection-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reading List (読みたい本リスト) -->
+  <div id="modal-reading" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#FAF6F0] w-full max-w-2xl max-h-[85vh] rounded-3xl border-2 border-[#D8CCB8] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-[#E5DCCF] flex items-center justify-between">
+        <div>
+          <h2 class="font-serif-jp font-extrabold text-lg sm:text-xl text-[#1E1B18] flex items-center gap-2">
+            <i class="fa-solid fa-bookmark text-[#C83C2B]"></i>
+            <span>読みたい本リスト</span>
+          </h2>
+          <p class="text-xs text-[#6E655D] mt-0.5">ガチャで気になった作品を保存して読書メモに</p>
+        </div>
+        <button id="btn-close-reading" class="w-9 h-9 rounded-full bg-[#F5EFE6] hover:bg-[#E8DFD1] flex items-center justify-center text-[#1E1B18]">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="reading-list-container" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-[#1E1B18] text-[#FAF6F0] text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg border border-[#C59B27]/50">
+      メッセージ
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. AWARD DEFINITIONS & CAPSULE COLOR PALETTE
+     * =========================================================================
+     */
+    const AWARDS = [
+      {
+        id: 'all',
+        name: 'すべて',
+        shortName: 'すべて',
+        keywords: [],
+        colorHex: '#C59B27',
+        capsuleGradient: 'linear-gradient(135deg, #F59E0B 0%, #B45309 100%)',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+        dotClass: 'bg-gradient-to-br from-amber-400 to-red-500'
+      },
+      {
+        id: 'akutagawa',
+        name: '芥川龍之介賞',
+        shortName: '芥川賞',
+        keywords: ['芥川'],
+        colorHex: '#D97706',
+        capsuleGradient: 'linear-gradient(135deg, #FBBF24 0%, #B45309 100%)',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-400',
+        dotClass: 'bg-amber-500'
+      },
+      {
+        id: 'mishima',
+        name: '三島由紀夫賞',
+        shortName: '三島賞',
+        keywords: ['三島'],
+        colorHex: '#DC2626',
+        capsuleGradient: 'linear-gradient(135deg, #F87171 0%, #991B1B 100%)',
+        badgeBg: 'bg-red-100 text-red-900 border-red-400',
+        dotClass: 'bg-red-600'
+      },
+      {
+        id: 'noma_new',
+        name: '野間文芸新人賞',
+        shortName: '野間新人賞',
+        keywords: ['野間文芸新人'],
+        colorHex: '#059669',
+        capsuleGradient: 'linear-gradient(135deg, #34D399 0%, #047857 100%)',
+        badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-400',
+        dotClass: 'bg-emerald-600'
+      },
+      {
+        id: 'tanizaki',
+        name: '谷崎潤一郎賞',
+        shortName: '谷崎賞',
+        keywords: ['谷崎'],
+        colorHex: '#7C3AED',
+        capsuleGradient: 'linear-gradient(135deg, #A78BFA 0%, #5B21B6 100%)',
+        badgeBg: 'bg-purple-100 text-purple-900 border-purple-400',
+        dotClass: 'bg-purple-600'
+      },
+      {
+        id: 'kawabata',
+        name: '川端康成文学賞',
+        shortName: '川端賞',
+        keywords: ['川端'],
+        colorHex: '#1D4ED8',
+        capsuleGradient: 'linear-gradient(135deg, #60A5FA 0%, #1E3A8A 100%)',
+        badgeBg: 'bg-indigo-100 text-indigo-900 border-indigo-400',
+        dotClass: 'bg-indigo-700'
+      },
+      {
+        id: 'oe',
+        name: '大江健三郎賞',
+        shortName: '大江賞',
+        keywords: ['大江'],
+        colorHex: '#0891B2',
+        capsuleGradient: 'linear-gradient(135deg, #22D3EE 0%, #155E75 100%)',
+        badgeBg: 'bg-cyan-100 text-cyan-900 border-cyan-400',
+        dotClass: 'bg-cyan-600'
+      },
+      {
+        id: 'noma_grand',
+        name: '野間文芸賞・読売文学賞',
+        shortName: '野間・読売賞',
+        keywords: ['野間文芸賞', '読売文学賞'],
+        colorHex: '#B45309',
+        capsuleGradient: 'linear-gradient(135deg, #F59E0B 0%, #78350F 100%)',
+        badgeBg: 'bg-orange-100 text-orange-900 border-orange-400',
+        dotClass: 'bg-orange-700'
+      },
+      {
+        id: 'kyoka_ito',
+        name: '泉鏡花賞・伊藤整賞ほか',
+        shortName: '鏡花・伊藤賞',
+        keywords: ['泉鏡花', '伊藤整', '芸術選奨', '毎日出版文化', '平林たい子', '紫式部'],
+        colorHex: '#9333EA',
+        capsuleGradient: 'linear-gradient(135deg, #E879F9 0%, #701A75 100%)',
+        badgeBg: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-400',
+        dotClass: 'bg-fuchsia-600'
+      },
+      {
+        id: 'magazine_new',
+        name: '文芸誌新人賞・太宰・織田賞',
+        shortName: '文芸誌新人賞',
+        keywords: ['群像', '文藝賞', '新潮新人', '文學界', '文学界', 'すばる', '太宰治', '織田作之助', '海燕', '林芙美子'],
+        colorHex: '#E11D48',
+        capsuleGradient: 'linear-gradient(135deg, #FB7185 0%, #9F1239 100%)',
+        badgeBg: 'bg-rose-100 text-rose-900 border-rose-400',
+        dotClass: 'bg-rose-500'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. EXPANDED JAPANESE PURE LITERATURE AUTHOR DATABASE (95 AUTHORS)
+     * =========================================================================
+     */
+    const AUTHORS = [
+      // --- 2023-2026 CONTEMPORARY WINNERS ---
+      {
+        id: 'toriyama_makoto',
+        name: '鳥山 まこと',
+        furigana: 'とりやま まこと',
+        era: '1992年生・令和の新鋭',
+        primaryAward: 'akutagawa',
+        awards: ['第174回 芥川龍之介賞（2026年）', '第47回 野間文芸新人賞（2025年）', '第29回 三田文学新人賞'],
+        winningWork: '時の家',
+        style: '建築士としての知見を活かし、古い日本家屋に刻まれた記憶と時間の層を精緻な筆致で描き出す。静謐で透徹した空間描写が魅力。',
+        recommended: [
+          { title: '時の家', desc: '解体予定の古民家をめぐり、かつて暮らした人々の記憶と建築の細部が交錯する芥川賞・野間新人賞W受賞作。' },
+          { title: 'あるもの', desc: '三田文学新人賞当選作。日常の微細な違和感を瑞々しく捉えたデビュー中編。' }
+        ]
+      },
+      {
+        id: 'hatakeyama_ushio',
+        name: '畠山 丑雄',
+        furigana: 'はたけやま うしお',
+        era: '1992年生・令和の新鋭',
+        primaryAward: 'akutagawa',
+        awards: ['第174回 芥川龍之介賞（2026年）', '第52回 文藝賞（2015年）'],
+        winningWork: '叫び',
+        style: '歴史のうねりと個人の身体感覚を大胆に接続し、現代社会に潜む抑圧と声なき「叫び」を力強い文体で浮かび上がらせる。',
+        recommended: [
+          { title: '叫び', desc: '歴史と現代が交差する土地を舞台に、人間の根源的な衝動を描き切った第174回芥川賞受賞作。' },
+          { title: '地の底の記憶', desc: '文藝賞受賞のデビュー作。土俗的なエネルギーと青春の葛藤が渦巻く力作。' }
+        ]
+      },
+      {
+        id: 'ando_hose',
+        name: '安堂 ホセ',
+        furigana: 'あんどう ほせ',
+        era: '1994年生・令和の新鋭',
+        primaryAward: 'akutagawa',
+        awards: ['第172回 芥川龍之介賞（2025年）', '第59回 文藝賞（2022年）'],
+        winningWork: 'DTOPIA',
+        style: '人種・ジェンダー・ルッキズムといった現代の境界線を、軽快かつ鋭利なリズムとポリフォニックな語り口で鮮やかに解体する。',
+        recommended: [
+          { title: 'DTOPIA（デートピア）', desc: '南国の恋愛リアリティショーを舞台に、植民地主義や身体の政治学を軽やかに問い直す芥川賞受賞作。' },
+          { title: 'ジャクソンひとり', desc: '文藝賞受賞作。4人の「ジャクソン」が交錯するスピード感あふれる現代小説。' },
+          { title: '迷彩色の男', desc: '視線とアイデンティティの揺らぎを描いた野心作。' }
+        ]
+      },
+      {
+        id: 'suzuki_yui',
+        name: '鈴木 結生',
+        furigana: 'すずき ゆうい',
+        era: '2001年生・令和の新鋭',
+        primaryAward: 'akutagawa',
+        awards: ['第172回 芥川龍之介賞（2025年）', '第10回 林芙美子文学賞佳作'],
+        winningWork: 'ゲーテはすべてを言った',
+        style: '古典文学や哲学への深い造詣を背景に、引用と物語の迷宮をユーモラスかつ知的に編み上げる新世代の知性派。',
+        recommended: [
+          { title: 'ゲーテはすべてを言った', desc: 'ティーバッグのタグに記された謎の「ゲーテの名言」の出典を探す高名なゲーテ学者の知的冒険譚。' },
+          { title: '人にはどれほどの本がいるか', desc: '読書と人生の豊かさをめぐる瑞々しい作品集。' }
+        ]
+      },
+      {
+        id: 'asahina_aki',
+        name: '朝比奈 秋',
+        furigana: 'あさひな あき',
+        era: '1981年生・現役医師作家',
+        primaryAward: 'akutagawa',
+        awards: ['第171回 芥川龍之介賞（2024年）', '第45回 野間文芸新人賞（2023年）', '第7回 林芙美子文学賞'],
+        winningWork: 'サンショウウオの四十九日',
+        style: '現役医師としての臨床経験に裏打ちされた圧倒的な身体感覚と、結合双生児や臓器移植など「個と他者の境界」を問う独創的テーマが持ち味。',
+        recommended: [
+          { title: 'サンショウウオの四十九日', desc: '一つの体に二つの人格を持つ結合双生児の姉妹の意識と身体の神秘を描いた芥川賞受賞作。' },
+          { title: 'あなたの燃える左手で', desc: '左手移植を受けた男の感覚の変容を描き、野間文芸新人賞を受賞した傑作。' },
+          { title: '植物少女', desc: '植物状態の母と娘の静謐な時間を描いた林芙美子文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'matsunaga_k_sanzo',
+        name: '松永 K三蔵',
+        furigana: 'まつなが けーさんぞう',
+        era: '1980年生・純文学の異才',
+        primaryAward: 'akutagawa',
+        awards: ['第171回 芥川龍之介賞（2024年）', '第64回 群像新人文学賞優秀作'],
+        winningWork: 'バリ山行',
+        style: '会社員の労働現実と、整備された登山道を外れて藪を漕ぐ「バリ（バリエーション）山行」を掛け合わせ、ユーモアと切実さが同居する文体を描く。',
+        recommended: [
+          { title: 'バリ山行', desc: '職場の人間関係に悩む男が、六甲山の道なき道を突き進む同僚に魅せられていく痛快かつ深遠な芥川賞受賞作。' },
+          { title: 'カメオ', desc: 'デビュー作。日常の隙間に潜む不条理を軽妙に描く。' }
+        ]
+      },
+      {
+        id: 'kudan_rie',
+        name: '九段 理江',
+        furigana: 'くだん りえ',
+        era: '1990年生・現代純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第170回 芥川龍之介賞（2024年）', '第45回 野間文芸新人賞（2023年）', '第126回 文学界新人賞'],
+        winningWork: '東京都同情塔',
+        style: '言葉の定義やAI時代の言語感覚を鋭く問い直し、現代社会の「正しさ」や同情の構造をスリリングに照射する。',
+        recommended: [
+          { title: '東京都同情塔', desc: '犯罪者に同情すべきと考える建築家が、新宿に建つ高層タワーの設計に挑む話題の芥川賞受賞作。' },
+          { title: 'しをかくうま', desc: '競走馬と表現行為を重ね合わせ、野間文芸新人賞を受賞した力作。' },
+          { title: 'Schoolgirl', desc: '少女の視点から現代の言葉と家族を鮮烈に描いた作品集。' }
+        ]
+      },
+      {
+        id: 'ichikawa_saou',
+        name: '市川 沙央',
+        furigana: 'いちかわ さおう',
+        era: '1979年生・現代純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第169回 芥川龍之介賞（2023年）', '第128回 文学界新人賞'],
+        winningWork: 'ハンチバック',
+        style: '重度障害当事者の視点から「読書文化の健常者中心主義」や欲望をブラックユーモアと圧倒的知性で突きつける衝撃作を生み出す。',
+        recommended: [
+          { title: 'ハンチバック', desc: 'グループホームで暮らす主人公が、紙の本を巡る特権性と自らの欲望を痛烈に綴る芥川賞受賞作。' },
+          { title: 'オフィーリア23号', desc: '文学と身体の境界を問い続ける受賞後第一作。' }
+        ]
+      },
+      {
+        id: 'toyona_kohei',
+        name: '豊永 浩平',
+        furigana: 'とよなが こうへい',
+        era: '2003年生・沖縄の新星',
+        primaryAward: 'magazine_new',
+        awards: ['第61回 文藝賞（2024年）'],
+        winningWork: '月ぬ走いや、馬ぬ走い',
+        style: '沖縄の言葉と歴史、現代の若者のリアルな生活感覚を瑞々しく織り交ぜ、圧倒的な熱量で物語を駆動する。',
+        recommended: [
+          { title: '月ぬ走いや、馬ぬ走い', desc: '21歳で文藝賞を受賞。沖縄の夜を駆け抜ける若者たちの魂の軌跡を描いた鮮烈なデビュー作。' }
+        ]
+      },
+      {
+        id: 'ota_stephanie_kanto',
+        name: '大田 ステファニー 歓人',
+        furigana: 'おおた すてふぁにー かんと',
+        era: '1995年生・新世代文体',
+        primaryAward: 'mishima',
+        awards: ['第37回 三島由紀夫賞（2024年）', '第47回 すばる文学賞（2023年）'],
+        winningWork: 'みどりいせき',
+        style: 'ヒップホップやストリートカルチャーのグルーヴを取り込んだ独自の文体で、孤立した若者たちの連帯と救済を鮮烈に描く。',
+        recommended: [
+          { title: 'みどりいせき', desc: 'すばる文学賞と三島由紀夫賞をダブル受賞。圧倒的なスピードと熱量で現代の青春を刻む話題作。' }
+        ]
+      },
+      {
+        id: 'nakanishi_chisano',
+        name: '中西 智佐乃',
+        furigana: 'なかにし ちさの',
+        era: '1986年生・現代純文学',
+        primaryAward: 'noma_new',
+        awards: ['第46回 野間文芸新人賞（2024年）', '第51回 新潮新人賞'],
+        winningWork: '橘の家',
+        style: '家族のなかに潜む微細な歪みや、生活のなかの不穏さを緻密で息苦しいほどのリアリティをもって描き出す。',
+        recommended: [
+          { title: '橘の家', desc: '家族という密室のなかで交錯する感情と秘密を精緻に描いた野間文芸新人賞受賞作。' },
+          { title: '狭間の者たちへ', desc: '新潮新人賞受賞作を含むデビュー作品集。' }
+        ]
+      },
+      {
+        id: 'sato_atsushi',
+        name: '佐藤 厚志',
+        furigana: 'さとう あつし',
+        era: '1982年生・東北の記憶を刻む',
+        primaryAward: 'akutagawa',
+        awards: ['第168回 芥川龍之介賞（2023年）', '第49回 新潮新人賞', '第3回 仙台短編文学賞大賞'],
+        winningWork: '荒地の家族',
+        style: '書店員として仙台で働きながら執筆。東日本大震災後の東北に生きる人々の喪失と、それでも続く日常の重みを誠実な筆致で描く。',
+        recommended: [
+          { title: '荒地の家族', desc: '震災で妻を亡くした植木職人の男と友人たちの10年間の歳月を描いた芥川賞受賞作。' },
+          { title: '象の皮膚', desc: '新潮新人賞受賞作を含むデビュー作品集。' }
+        ]
+      },
+      {
+        id: 'ido_gawa_iko',
+        name: '井戸川 射子',
+        furigana: 'いどがわ いこ',
+        era: '1987年生・詩人の純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第168回 芥川龍之介賞（2023年）', '第44回 野間文芸新人賞（2022年）', '第24回 中原中也賞'],
+        winningWork: 'この世の喜びよ',
+        style: '詩人ならではの研ぎ澄まされた言葉の感覚で、ショッピングセンターの日常や親子の時間のなかに宿る神聖な輝きを捉える。',
+        recommended: [
+          { title: 'この世の喜びよ', desc: 'ショッピングセンターで働く女性と「あなた」の二人称で綴られる温かく深い芥川賞受賞作。' },
+          { title: 'ここはとても速い川', desc: '児童養護施設で暮らす少女たちの時間を描いた野間文芸新人賞受賞作。' }
+        ]
+      },
+      {
+        id: 'takase_junko',
+        name: '高瀬 隼子',
+        furigana: 'たかせ じゅんこ',
+        era: '1988年生・職場の微細な悪意と日常',
+        primaryAward: 'akutagawa',
+        awards: ['第167回 芥川龍之介賞（2022年）', '第43回 すばる文学賞（2019年）'],
+        winningWork: 'おいしいごはんが食べられますように',
+        style: '職場や人間関係のなかで誰もが感じる「善意の押し付け」や「食をめぐる違和感」を、ぞっとするほどの解像度で描き出す。',
+        recommended: [
+          { title: 'おいしいごはんが食べられますように', desc: '職場の「弱者」と「食」をめぐる静かな攻防を描き、大反響を呼んだ芥川賞受賞作。' },
+          { title: '犬のかたちをしているもの', desc: 'すばる文学賞受賞のデビュー作。' },
+          { title: 'うるさいこの音の全部', desc: '小説家としてデビューした書店員の日常と視線の揺れを描く話題作。' }
+        ]
+      },
+      {
+        id: 'sunagawa_bunji',
+        name: '砂川 文次',
+        furigana: 'すながわ ぶんじ',
+        era: '1990年生・自衛隊・公務員経験のリアリズム',
+        primaryAward: 'akutagawa',
+        awards: ['第166回 芥川龍之介賞（2022年）', '第123回 文学界新人賞'],
+        winningWork: 'ブラックボックス',
+        style: '元陸上自衛官・地方公務員の経歴を持ち、組織のなかの閉塞感や自転車メッセンジャーの身体感覚を硬質で緊張感ある文体で描く。',
+        recommended: [
+          { title: 'ブラックボックス', desc: '昼は自転車メッセンジャーとして街を疾走し、夜は怒りを抱える男の孤独を描く芥川賞受賞作。' },
+          { title: '戦場のレビヤタン', desc: '自衛隊の訓練と組織の空気を生々しく描いたデビュー作。' }
+        ]
+      },
+      {
+        id: 'li_kotomi',
+        name: '李 琴峰',
+        furigana: 'り ことみ',
+        era: '1989年生・越境する日本語文学',
+        primaryAward: 'akutagawa',
+        awards: ['第165回 芥川龍之介賞（2021年）', '第60回 群像新人文学賞優秀作', '第71回 芸術選奨文部科学大臣新人賞'],
+        winningWork: '彼岸花が咲く島',
+        style: '台湾出身で日本語を創作言語とし、言語・ジェンダー・歴史の境界を越える詩的で幻想的な世界を構築する。',
+        recommended: [
+          { title: '彼岸花が咲く島', desc: '独自の言葉と文化を持つ美しい島を舞台に、記憶とアイデンティティを描いた芥川賞受賞作。' },
+          { title: '独り舞', desc: '台北と東京を行き来する主人公の苦悩と再生を描くデビュー作。' }
+        ]
+      },
+      {
+        id: 'ishizawa_mai',
+        name: '石沢 麻依',
+        furigana: 'いしざわ まい',
+        era: '1980年生・ドイツ在住の記憶の文学',
+        primaryAward: 'akutagawa',
+        awards: ['第165回 芥川龍之介賞（2021年）', '第64回 群像新人文学賞（2021年）'],
+        winningWork: '貝に続く場所にて',
+        style: 'ドイツ・ゲッティンゲンを拠点に、東日本大震災の記憶とヨーロッパの古都の風景を幻想的かつ重層的に織り上げる。',
+        recommended: [
+          { title: '貝に続く場所にて', desc: 'ドイツの街に震災で行方不明になった友人が現れる静謐で美しい芥川賞＆群像新人文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'usami_rin',
+        name: '宇佐見 りん',
+        furigana: 'うさみ りん',
+        era: '1999年生・令和の代表作家',
+        primaryAward: 'akutagawa',
+        awards: ['第164回 芥川龍之介賞（2021年）', '第33回 三島由紀夫賞（2020年）', '第56回 文藝賞（2019年）'],
+        winningWork: '推し、燃ゆ',
+        style: '若者の切実な孤独や家族の愛憎を、古典文学にも通じる格調高く瑞々しい日本語で結晶化させ、世代を超えて圧倒的支持を集める。',
+        recommended: [
+          { title: '推し、燃ゆ', desc: '生きづらさを抱える女子高生にとっての「推し」という背骨を描いた社会現象的芥川賞受賞作。' },
+          { title: 'かか', desc: '文藝賞＆三島由紀夫賞受賞。壊れゆく母への愛憎を独自の語りで綴ったデビュー作。' },
+          { title: 'くるまの娘', desc: '家族の秘密と再生を描いた心に深く刺さる長編。' }
+        ]
+      },
+      {
+        id: 'tono_haruka',
+        name: '遠野 遥',
+        furigana: 'とおの はるか',
+        era: '1991年生・平成生まれ初の芥川賞',
+        primaryAward: 'akutagawa',
+        awards: ['第163回 芥川龍之介賞（2020年）', '第56回 文藝賞（2019年）'],
+        winningWork: '破局',
+        style: '感情を排した無機質で端正な文体によって、現代の若者の内面に潜む空虚さと冷徹な合理性を鮮やかに浮かび上がらせる。',
+        recommended: [
+          { title: '破局', desc: '公務員試験とラグビーに励む大学生の完璧な日常が静かに崩れていく芥川賞受賞作。' },
+          { title: '改良', desc: '文藝賞受賞のデビュー作。身体改造と自己愛をめぐるクールな怪作。' }
+        ]
+      },
+      {
+        id: 'takayama_haneko',
+        name: '高山 羽根子',
+        furigana: 'たかやま はねこ',
+        era: '1975年生・幻想と歴史の境界',
+        primaryAward: 'akutagawa',
+        awards: ['第163回 芥川龍之介賞（2020年）', '第1回 創元SF短編賞佳作'],
+        winningWork: '首里の馬',
+        style: '沖縄の資料館や架空の島、神話的イメージを精緻なリアリティで描き、現実と幻想が地続きになる豊かな物語世界を紡ぐ。',
+        recommended: [
+          { title: '首里の馬', desc: '沖縄の私設資料館で働く女性と庭に現れた在来馬の不思議な時間を描く芥川賞受賞作。' },
+          { title: '居た場所', desc: '記憶と空間の変容を描いた三島由紀夫賞候補作。' }
+        ]
+      },
+      {
+        id: 'furukawa_makoto',
+        name: '古川 真人',
+        furigana: 'ふるかわ まこと',
+        era: '1988年生・記憶と土地の語り',
+        primaryAward: 'akutagawa',
+        awards: ['第162回 芥川龍之介賞（2020年）', '第48回 新潮新人賞（2016年）'],
+        winningWork: '背高泡立草',
+        style: '九州の離島・能古島をルーツに、親族たちの尽きないおしゃべりと土地に根ざした記憶を豊かな方言と重層的な語りで紡ぎ出す。',
+        recommended: [
+          { title: '背高泡立草', desc: '荒れ果たた実家の草刈りをきっかけに一族の記憶が蘇る第162回芥川賞受賞作。' },
+          { title: '縫わんばならん', desc: '新潮新人賞受賞作。方言の温もりとユーモアが光る短編集。' }
+        ]
+      },
+      {
+        id: 'machiya_ryohei',
+        name: '町屋 良平',
+        furigana: 'まちや りょうへい',
+        era: '1983年生・身体とリズムの文体',
+        primaryAward: 'akutagawa',
+        awards: ['第160回 芥川龍之介賞（2019年）', '第44回 野間文芸新人賞（2022年）', '第53回 文藝賞（2016年）'],
+        winningWork: '1R1分34秒',
+        style: 'ボクシングやダンスなどの身体感覚と言葉のスピードを直結させ、現代の若者の「生きづらさ」を超えた新たな感受性を切り拓く。',
+        recommended: [
+          { title: '1R1分34秒', desc: '連敗中のボクサーが1ラウンドの時間のなかで思考と身体を研ぎ澄ます芥川賞受賞作。' },
+          { title: 'ほんのこども', desc: '父になることと「こども」の感覚を繊細に描いた野間文芸新人賞受賞作。' },
+          { title: '青が破れる', desc: '文藝賞受賞の瑞々しいデビュー作。' }
+        ]
+      },
+      {
+        id: 'ueda_takahiro',
+        name: '上田 岳弘',
+        furigana: 'うえだ たかひろ',
+        era: '1979年生・人類史とテクノロジーの純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第160回 芥川龍之介賞（2019年）', '第28回 三島由紀夫賞（2015年）', '第44回 川端康成文学賞（2018年）', '第45回 新潮新人賞'],
+        winningWork: 'ニムロッド',
+        style: 'IT起業家としての経験と壮大な人類史的ヴィジョンを掛け合わせ、暗号資産・AI・不老不死などをテーマに現代純文学を更新し続ける。',
+        recommended: [
+          { title: 'ニムロッド', desc: '仮想通貨の採掘（マイニング）と小説の失敗作をめぐる現代の寓話。芥川賞受賞作。' },
+          { title: '私の恋人', desc: 'クロマニョン人から現代まで愛の記憶を辿る三島由紀夫賞受賞作。' },
+          { title: '塔と重力', desc: '川端康成文学賞受賞作を含む先鋭的な作品集。' }
+        ]
+      },
+      {
+        id: 'takahashi_hiroki',
+        name: '高橋 弘希',
+        furigana: 'たかはし ひろき',
+        era: '1979年生・戦争と自然の冷徹なリアリズム',
+        primaryAward: 'akutagawa',
+        awards: ['第159回 芥川龍之介賞（2018年）', '第46回 新潮新人賞（2014年）', '第38回 野間文芸新人賞（2016年）'],
+        winningWork: '送り火',
+        style: 'ロックバンド活動を経て小説家へ。戦場の極限状態や田舎の閉鎖空間における暴力を、感情を排した精密な描写で描き出す。',
+        recommended: [
+          { title: '送り火', desc: '東京から青森の田舎へ転校した少年が体験する静かな恐怖を描いた芥川賞受賞作。' },
+          { title: '指の骨', desc: 'ニューギニア戦線の過酷な現実を描いた新潮新人賞受賞のデビュー作。' },
+          { title: '日曜日の人々（サンデー・ピープル）', desc: '野間文芸新人賞受賞作。' }
+        ]
+      },
+      {
+        id: 'wakahara_chisako',
+        name: '若竹 千佐子',
+        furigana: 'わかたけ ちさこ',
+        era: '1954年生・63歳での鮮烈なデビュー',
+        primaryAward: 'akutagawa',
+        awards: ['第158回 芥川龍之介賞（2018年）', '第54回 文藝賞（2017年）'],
+        winningWork: 'おらおらでひとりいぐも',
+        style: '岩手弁の豊かな響きと内なる声の対話を通じて、夫に先立たれた74歳の女性が孤独を自由へと変えていく姿を力強く描いた。',
+        recommended: [
+          { title: 'おらおらでひとりいぐも', desc: '「おらのうちにはおらがいる」——老いの孤独を肯定し、世代を超えた共感を呼んだ芥川賞＆文藝賞受賞作。' }
+        ]
+      },
+      {
+        id: 'ishii_yukari_numata_shinsuke',
+        name: '沼田 真佑',
+        furigana: 'ぬまた しんすけ',
+        era: '1978年生・東北の風景と静かな狂気',
+        primaryAward: 'akutagawa',
+        awards: ['第157回 芥川龍之介賞（2017年）', '第122回 文学界新人賞（2017年）'],
+        winningWork: '影裏',
+        style: '岩手を舞台に、釣りを通じて親しくなった同僚の失踪をきっかけに、親密だったはずの他者の知られざる顔が浮かび上がる。',
+        recommended: [
+          { title: '影裏（えいり）', desc: '釣り仲間であり親友だった男の失踪後、その裏の顔に触れていく静謐で切ない芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'yamashita_sumito',
+        name: '山下 澄人',
+        furigana: 'やました すみと',
+        era: '1966年生・演劇的リズムと記憶の語り',
+        primaryAward: 'akutagawa',
+        awards: ['第156回 芥川龍之介賞（2017年）', '第34回 野間文芸新人賞（2012年）'],
+        winningWork: 'しんせかい',
+        style: '倉本聰主宰「富良野塾」出身の劇作家・小説家。独特の句読点と口語のリズムで、若者たちの共同生活と記憶の変容を描く。',
+        recommended: [
+          { title: 'しんせかい', desc: '19歳で山奥の演劇塾に入った「わたし」の体験を鮮烈なリズムで描いた芥川賞受賞作。' },
+          { title: 'ギッちょん', desc: '野間文芸新人賞受賞作。独特な文体が癖になる傑作。' }
+        ]
+      },
+      {
+        id: 'murata_sayaka',
+        name: '村田 沙耶香',
+        furigana: 'むらた さやか',
+        era: '1979年生・世界が注目する異才',
+        primaryAward: 'akutagawa',
+        awards: ['第155回 芥川龍之介賞（2016年）', '第26回 三島由紀夫賞（2013年）', '第34回 野間文芸新人賞（2012年）', '第46回 群像新人文学賞'],
+        winningWork: 'コンビニ人間',
+        style: '「普通」や「常識」という名の同調圧力を徹底的に異化し、私たちが当たり前と思っている価値観を根底から揺さぶる。',
+        recommended: [
+          { title: 'コンビニ人間', desc: 'コンビニ店員として生きることでしか世界の歯車になれない女性の痛快な芥川賞受賞作。' },
+          { title: '地球星人', desc: '社会の規範に馴染めない少女の過激なサバイバルを描き、海外でも絶賛された長編。' },
+          { title: 'しろいろの街の、その骨の体温の', desc: '思春期の少女たちの残酷さと純粋さを描いた三島由紀夫賞受賞作。' }
+        ]
+      },
+      {
+        id: 'motoya_yukiko',
+        name: '本谷 有希子',
+        furigana: 'もとや ゆきこ',
+        era: '1979年生・劇作家×純文学',
+        primaryAward: 'mishima',
+        awards: ['第154回 芥川龍之介賞（2016年）', '第27回 三島由紀夫賞（2014年）', '第7回 大江健三郎賞（2013年）'],
+        winningWork: '異類婚姻譚',
+        style: '劇作家ならではの生々しい会話劇と人間の自意識・見栄・狂気を容赦なく暴き出すブラックユーモアが真骨頂。',
+        recommended: [
+          { title: '異類婚姻譚', desc: '長く連れ添ううちに夫と顔がそっくりになっていく夫婦を描いた芥川賞受賞作。' },
+          { title: '自分を好きになる方法', desc: '自意識の迷宮を疾走する三島由紀夫賞受賞作。' },
+          { title: '嵐のピクニック', desc: '日常の裂け目から不条理が噴き出す大江健三郎賞受賞短編集。' }
+        ]
+      },
+      {
+        id: 'takiguchi_yusho',
+        name: '滝口 悠生',
+        furigana: 'たきぐち ゆうしょう',
+        era: '1982年生・多声的な日常の記録',
+        primaryAward: 'noma_new',
+        awards: ['第154回 芥川龍之介賞（2016年）', '第37回 野間文芸新人賞（2015年）', '第54回 新潮新人賞'],
+        winningWork: '死んでいない者',
+        style: '特定の主人公に固定されない自由な視点移動によって、家族や友人たちが集う時間の豊かさと過ぎゆく時の愛おしさを描き出す。',
+        recommended: [
+          { title: '死んでいない者', desc: '通夜の晩に集まった親族たちの尽きない会話から生と死を描く芥川賞受賞作。' },
+          { title: 'ジミ・ヘンドリクス・エクスペリエンス', desc: '東京とニューヨーク、現在と過去が軽やかに繋がる野間文芸新人賞受賞作。' }
+        ]
+      },
+      {
+        id: 'matayoshi_naoki',
+        name: '又吉 直樹',
+        furigana: 'またよし なおき',
+        era: '1980年生・現代純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第153回 芥川龍之介賞（2015年）'],
+        winningWork: '火花',
+        style: '芸人としての鋭い人間観察と太宰治・古井由吉ら純文学への深い敬愛が結実し、人間の滑稽さと切実さを端正な文体で描く。',
+        recommended: [
+          { title: '火花', desc: '売れない若手芸人と天才肌の先輩芸人の師弟愛と葛藤を描いた空前のベストセラー芥川賞受賞作。' },
+          { title: '劇場', desc: '演劇に打ち込む男と彼を支える女性の不器用で痛いほどの恋愛を描いた長編。' },
+          { title: '人間', desc: '38歳になった表現者の迷いと再生を描いた自伝的要素を含む長編小説。' }
+        ]
+      },
+      {
+        id: 'hada_keisuke',
+        name: '羽田 圭介',
+        furigana: 'はだ けいすけ',
+        era: '1985年生・現代社会のアイロニー',
+        primaryAward: 'akutagawa',
+        awards: ['第153回 芥川龍之介賞（2015年）', '第40回 文藝賞（2003年）'],
+        winningWork: 'スクラップ・アンド・ビルド',
+        style: '17歳で文藝賞を受賞。現代日本の労働・介護・資本主義の歪みを、ドライなユーモアと徹底した観察眼で描き出す。',
+        recommended: [
+          { title: 'スクラップ・アンド・ビルド', desc: '祖父の介護と転職活動に励む青年の屈折した優しさを描いた芥川賞受賞作。' },
+          { title: '黒冷水', desc: '17歳で文藝賞を受賞した衝撃のデビュー作。' }
+        ]
+      },
+      {
+        id: 'ono_masatsugu',
+        name: '小野 正嗣',
+        furigana: 'おの まさつぐ',
+        era: '1970年生・大分の浦と越境の語り',
+        primaryAward: 'akutagawa',
+        awards: ['第152回 芥川龍之介賞（2015年）', '第15回 三島由紀夫賞（2002年）', '第22回 伊藤整文学賞', '第12回 朝日新人文学賞'],
+        winningWork: '九年前の祈り',
+        style: 'フランス文学研究の知性と、故郷・大分県の海辺の集落（浦）の濃密な方言・記憶を融合させ、世界の周縁に生きる人々を描く。',
+        recommended: [
+          { title: '九年前の祈り', desc: 'シングルマザーの女性が幼い息子と故郷の「浦」で過ごす祈りの時間を描いた芥川賞受賞作。' },
+          { title: 'にぎやかな湾に背負われた船', desc: '三島由紀夫賞受賞。海辺の町の記憶が交錯する傑作。' },
+          { title: '獅子渡り鼻', desc: '伊藤整文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'shibasaki_tomoka',
+        name: '柴崎 友香',
+        furigana: 'しばさき ともか',
+        era: '1973年生・都市と記憶の純文学',
+        primaryAward: 'tanizaki',
+        awards: ['第60回 谷崎潤一郎賞（2024年）', '第151回 芥川龍之介賞（2014年）', '第32回 野間文芸新人賞（2010年）', '第56回 芸術選奨新人賞'],
+        winningWork: '続きと始まり',
+        style: '都市の風景や時間の流れ、人々の何気ない会話のなかに宿る記憶の重層性を軽やかかつ精緻にすくい取る。',
+        recommended: [
+          { title: '続きと始まり', desc: 'コロナ禍以降の変わりゆく世界と個人の記憶を静かに見つめた谷崎潤一郎賞受賞作。' },
+          { title: '春の庭', desc: '古いアパートの隣人と「かつて見た庭」をめぐる第151回芥川賞受賞作。' },
+          { title: '寝ても覚めても', desc: '野間文芸新人賞受賞。同じ顔をした二人の男の間で揺れる恋愛を描いた代表作。' }
+        ]
+      },
+      {
+        id: 'oyamada_hiroko',
+        name: '小山田 浩子',
+        furigana: 'おやまだ ひろこ',
+        era: '1983年生・日常に潜む不条理と異界',
+        primaryAward: 'akutagawa',
+        awards: ['第150回 芥川龍之介賞（2014年）', '第42回 新潮新人賞（2010年）', '第30回 織田作之助賞'],
+        winningWork: '穴',
+        style: '広島を拠点に、工場の敷地や郊外の川原といった見慣れた日常空間がふとした瞬間に不気味な異界へと変貌する様を描く。',
+        recommended: [
+          { title: '穴', desc: '夫の実家の近くに引っ越した女性が謎の穴に落ちたことから始まる芥川賞受賞作。' },
+          { title: '工場', desc: '広大な工場のなかで奇妙な仕事に従事する人々を描いた新潮新人賞・織田作之助賞受賞作。' }
+        ]
+      },
+      {
+        id: 'fujino_kaori',
+        name: '藤野 可織',
+        furigana: 'ふじの かおり',
+        era: '1980年生・洗練された不穏とブラックユーモア',
+        primaryAward: 'akutagawa',
+        awards: ['第149回 芥川龍之介賞（2013年）', '第103回 文学界新人賞（2006年）'],
+        winningWork: '爪と目',
+        style: '二人称「あなた」などの巧みな語り口と、日常の奥に潜む残酷さやエロティシズムをクールで端正な文体で結晶化させる。',
+        recommended: [
+          { title: '爪と目', desc: '父の愛人「あなた」を幼い娘の視点から二人称で冷徹に観察する芥川賞受賞作。' },
+          { title: 'おはなしして子ちゃん', desc: '奇想とブラックユーモアに満ちた傑作短編集。' }
+        ]
+      },
+      {
+        id: 'kuroda_natsuko',
+        name: '黒田 夏子',
+        furigana: 'くろだ なつこ',
+        era: '1937年生・75歳での史上最年長受賞',
+        primaryAward: 'akutagawa',
+        awards: ['第148回 芥川龍之介賞（2013年）', '第24回 早稲田文学新人賞'],
+        winningWork: 'abさんご',
+        style: '漢字を極力抑えたひらがな中心の横書き文体によって、幼少期の記憶と身体感覚を瑞々しく新鮮な日本語として蘇らせた。',
+        recommended: [
+          { title: 'abさんご', desc: '昭和初期の幼い記憶を独自のひらがな文体で結晶化させた歴史的芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'kashima_mai_akutagawa_enjo',
+        name: '円城 塔',
+        furigana: 'えんじょう とう',
+        era: '1972年生・言語実験の鬼才',
+        primaryAward: 'akutagawa',
+        awards: ['第146回 芥川龍之介賞（2012年）', '第34回 野間文芸新人賞（2012年）', '第41回 川端康成文学賞（2015年）', '日本SF大賞'],
+        winningWork: '道化師の蝶',
+        style: '物理学博士のバックグラウンドを持ち、言語実験・メタフィクション・SF的想像力を駆使して小説の枠組みそのものを拡張する。',
+        recommended: [
+          { title: '道化師の蝶', desc: '多言語と架空の小説家をめぐる知的な言葉の遊戯が炸裂する芥川賞受賞作。' },
+          { title: 'これはペンです', desc: '文字と意味の境界を揺さぶる野間文芸新人賞受賞の傑作短編集。' },
+          { title: 'エピローグ', desc: '川端康成文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'tanaka_shinya',
+        name: '田中 慎弥',
+        furigana: 'たなか しんや',
+        era: '1972年生・孤高の純文学作家',
+        primaryAward: 'kawabata',
+        awards: ['第146回 芥川龍之介賞（2012年）', '第21回 三島由紀夫賞（2008年）', '第34回 川端康成文学賞（2008年）', '第37回 新潮新人賞'],
+        winningWork: '共喰い',
+        style: '山口県下関を拠点に、昭和の家族の重苦しい血縁や土地の記憶を、重厚で粘着質な文体によって圧倒的な文学へと昇華させる。',
+        recommended: [
+          { title: '共喰い', desc: '暴力的な父の血に抗おうとする少年の葛藤を描いた芥川賞受賞作。' },
+          { title: '切れた鎖', desc: '三島由紀夫賞受賞作。閉鎖的な土地で生きる人々の業を描く。' },
+          { title: '蛹', desc: '川端康成文学賞受賞の濃密な中短編。' }
+        ]
+      },
+      {
+        id: 'asabuki_mariko',
+        name: '朝吹 真理子',
+        furigana: 'あさぶき まりこ',
+        era: '1984年生・夢と身体の境界',
+        primaryAward: 'akutagawa',
+        awards: ['第144回 芥川龍之介賞（2011年）', '第20回 Bunkamuraドゥマゴ文学賞'],
+        winningWork: 'きことわ',
+        style: '現実と夢、過去と現在、そして他者との身体の境界が溶け合う幻惑的な空間を、官能的で詩的な文体によって描き出す。',
+        recommended: [
+          { title: 'きことわ', desc: '葉山の別荘で過ごした少女時代の記憶と25年後の再会が交錯する芥川賞受賞作。' },
+          { title: '流跡', desc: 'Bunkamuraドゥマゴ文学賞受賞のデビュー作。' }
+        ]
+      },
+      {
+        id: 'nishimura_kenta',
+        name: '西村 賢太',
+        furigana: 'にしむら けんた',
+        era: '1967–2022・現代私小説の極北',
+        primaryAward: 'akutagawa',
+        awards: ['第144回 芥川龍之介賞（2011年）', '第29回 野間文芸新人賞（2007年）'],
+        winningWork: '苦役列車',
+        style: '明治・大正の私小説家・藤澤清造への敬愛を胸に、自らの愚かさや貧困、孤独を容赦なくさらけ出す魂の私小説を貫いた。',
+        recommended: [
+          { title: '苦役列車', desc: '19歳の日雇い労働者の惨めさと滑稽さを圧倒的な筆力で刻んだ芥川賞受賞作。' },
+          { title: '暗渠の宿', desc: '野間文芸新人賞受賞。不器用な男の孤独と愛執を描く。' }
+        ]
+      },
+      {
+        id: 'akazome_akiko',
+        name: '赤染 晶子',
+        furigana: 'あかぞめ あきこ',
+        era: '1974–2017・上方ユーモアとドイツ文学',
+        primaryAward: 'akutagawa',
+        awards: ['第143回 芥川龍之介賞（2010年）', '第99回 文学界新人賞（2004年）'],
+        winningWork: '乙女の密告',
+        style: '京都の外国語大学を舞台に、『アンネの日記』やドイツ文学のモチーフを関西弁の軽妙なユーモアで包み込んだ稀有な作風。',
+        recommended: [
+          { title: '乙女の密告', desc: 'ドイツ語スピーチコンテストで『アンネの日記』を暗唱する女子大生たちの青春を描く芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'isozaki_kenichiro',
+        name: '磯﨑 憲一郎',
+        furigana: 'いそざき けんいちろう',
+        era: '1965年生・商社マン兼業の純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第141回 芥川龍之介賞（2009年）', '第50回 群像新人文学賞（2007年）'],
+        winningWork: '終の住処',
+        style: '総合商社で働きながら執筆を続け、時間と記憶の層が静かに重なり合う壮大な人生の俯瞰図を端正な文体で描き出す。',
+        recommended: [
+          { title: '終の住処', desc: '妻と愛人の間に子どもをもうけた男の半生を時間の重なりとともに描いた芥川賞受賞作。' },
+          { title: '肝心の子供', desc: '群像新人文学賞受賞のデビュー作。' }
+        ]
+      },
+      {
+        id: 'tsumura_kikuko',
+        name: '津村 記久子',
+        furigana: 'つむら きくこ',
+        era: '1978年生・働く人の文学',
+        primaryAward: 'tanizaki',
+        awards: ['第59回 谷崎潤一郎賞（2023年）', '第140回 芥川龍之介賞（2009年）', '第30回 野間文芸新人賞（2008年）', '第21回 太宰治賞', '第31回 織田作之助賞'],
+        winningWork: '水車小屋のネネ',
+        style: '非正規雇用や職場の理不尽、小さな日常の工夫を、温かなユーモアと的確な観察眼で描き出し、働く人々の心に寄り添う。',
+        recommended: [
+          { title: '水車小屋のネネ', desc: '18歳と8歳の姉妹と喋るヨウムのネネの40年間を描く心温まる谷崎潤一郎賞受賞作。' },
+          { title: 'ポトスライムの舟', desc: '工場で働きながら世界一周旅行の費用163万円を貯めようとする女性の1年を描く芥川賞受賞作。' },
+          { title: '君は永遠にそいつらより若い', desc: '卒業を控えた大学生の静かな優しさを描いた太宰治賞受賞作。' }
+        ]
+      },
+      {
+        id: 'yang_yi',
+        name: '楊 逸',
+        furigana: 'やん いー',
+        era: '1964年生・日本語初の中国人芥川賞作家',
+        primaryAward: 'akutagawa',
+        awards: ['第139回 芥川龍之介賞（2008年）', '第105回 文学界新人賞（2007年）'],
+        winningWork: '時が滲む朝',
+        style: '中国・ハルビン出身。22歳で来日後に習得した瑞々しい日本語で、天安門事件以降の中国の若者たちの理想と現実を描き切った。',
+        recommended: [
+          { title: '時が滲む朝', desc: '天安門事件に揺れる中国の大学生たちの青春とその後の歳月を描いた芥川賞受賞作。' },
+          { title: 'ワンちゃん', desc: '文学界新人賞受賞のデビュー作。' }
+        ]
+      },
+      {
+        id: 'kawakami_mieko',
+        name: '川上 未映子',
+        furigana: 'かわかみ みえこ',
+        era: '1976年生・国際的現代作家',
+        primaryAward: 'tanizaki',
+        awards: ['第138回 芥川龍之介賞（2008年）', '第49回 谷崎潤一郎賞（2013年）', '第1回 坪内逍遙大賞奨励賞', '第71回 毎日出版文化賞'],
+        winningWork: '愛の夢とか',
+        style: '大阪弁の身体的なリズムと哲学的な思索を融合させ、女性の身体・生殖・貧困・暴力といった根源的テーマを世界水準の文学へと昇華させた。',
+        recommended: [
+          { title: '夏物語', desc: '『乳と卵』を核に、女性たちが「産むこと・生きること」を問い直す毎日出版文化賞受賞の世界的ベストセラー。' },
+          { title: 'ヘヴン', desc: 'いじめを受ける14歳の少年と少女の対話を通じて善悪の根源を問う長編。' },
+          { title: '愛の夢とか', desc: '日常のなかの切ない愛の瞬間を切り取った谷崎潤一郎賞受賞短編集。' }
+        ]
+      },
+      {
+        id: 'suwa_tetsushi',
+        name: '諏訪 哲史',
+        furigana: 'すわ てつし',
+        era: '1969年生・偏愛と知性の純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第137回 芥川龍之介賞（2007年）', '第50回 群像新人文学賞（2007年）'],
+        winningWork: 'アサッテの人',
+        style: '古語や独特なオノマトペを駆使した実験的かつ重厚な文体で、孤高の叔父の奇妙な言動と家族の記憶を圧倒的筆力で描き出す。',
+        recommended: [
+          { title: 'アサッテの人', desc: '「ポンパ！」と奇声を発する叔父の謎と記憶を辿る群像新人文学賞＆芥川賞W受賞作。' },
+          { title: 'りすん', desc: '三島由紀夫賞候補となった濃厚な短編集。' }
+        ]
+      },
+      {
+        id: 'ao_yama_nanae',
+        name: '青山 七恵',
+        furigana: 'あおやま ななえ',
+        era: '1983年生・静かな共生の物語',
+        primaryAward: 'noma_new',
+        awards: ['第136回 芥川龍之介賞（2007年）', '第31回 野間文芸新人賞（2009年）', '第37回 川端康成文学賞（2011年）', '第42回 文藝賞（2005年）'],
+        winningWork: 'かけら',
+        style: '孤独を抱えた若い女性と他者とのささやかな繋がりを、優しく静謐な筆致で描き出し、読む者の心を穏やかに満たす。',
+        recommended: [
+          { title: 'ひとり日和', desc: '71歳のおばあさんと居候する20歳のフリーターの1年を描いた芥川賞受賞作。' },
+          { title: 'かけら', desc: '亡き恋人の記憶をめぐる切ない物語を描いた野間文芸新人賞受賞作。' },
+          { title: 'めぐり糸', desc: '川端康成文学賞受賞作収録。' }
+        ]
+      },
+      {
+        id: 'ito_takahiro_ito_keikaku_ito_seiko',
+        name: 'いとう せいこう',
+        furigana: 'いとう せいこう',
+        era: '1961年生・多才なる表現者',
+        primaryAward: 'tanizaki',
+        awards: ['第51回 谷崎潤一郎賞（2015年）', '第35回 野間文芸新人賞（2013年）'],
+        winningWork: '鼻に挟み撃ち',
+        style: '音楽・演劇・サブカルチャーを横断しながら、死者との対話や言葉の実験をユーモアと深い哀悼をもって描き出す。',
+        recommended: [
+          { title: '想像ラジオ', desc: '東日本大震災の犠牲者がDJとなって放送を続ける野間文芸新人賞受賞の感動作。' },
+          { title: '鼻に挟み撃ち', desc: '記憶と現実が交錯する谷崎潤一郎賞受賞作。' }
+        ]
+      },
+      {
+        id: 'wataya_risa',
+        name: '綿矢 りさ',
+        furigana: 'わたや りさ',
+        era: '1984年生・平成〜令和の旗手',
+        primaryAward: 'oe',
+        awards: ['第130回 芥川龍之介賞（2004年）', '第6回 大江健三郎賞（2012年）', '第38回 文藝賞（2001年）'],
+        winningWork: 'かわいそうだね？',
+        style: '19歳（当時最年少）で芥川賞を受賞。思春期の自意識の痛々しさや、大人になってからの恋愛・家族のリアルを鮮やかな比喩で描く。',
+        recommended: [
+          { title: '蹴りたい背中', desc: 'クラスで浮いている男女の言葉にならない距離感を描いたミリオンセラー芥川賞受賞作。' },
+          { title: 'かわいそうだね？', desc: '恋人の元カノへの複雑な感情をユーモラスかつ鋭く描き、大江健三郎賞を受賞。' },
+          { title: 'インストール', desc: '17歳で文藝賞を受賞した瑞々しいデビュー作。' }
+        ]
+      },
+      {
+        id: 'kanehara_hitomi',
+        name: '金原 ひとみ',
+        furigana: 'かねはら ひとみ',
+        era: '1983年生・現代純文学',
+        primaryAward: 'tanizaki',
+        awards: ['第130回 芥川龍之介賞（2004年）', '第58回 谷崎潤一郎賞（2022年）', '第27回 すばる文学賞（2003年）', '第33回 織田作之助賞'],
+        winningWork: 'ミーツ・ザ・ワールド',
+        style: '身体の痛みや極限の感情から、現代を生きる人間の孤独、母性、恋愛の葛藤まで、常に時代の最前線で魂を削るように書き続ける。',
+        recommended: [
+          { title: '蛇にピアス', desc: 'スプリットタンやタトゥーを通じて生の確証を求める若者を描いた衝撃の芥川賞受賞作。' },
+          { title: 'ミーツ・ザ・ワールド', desc: '歌舞伎町を舞台に、自己肯定感の低い女性とキャバ嬢たちの連帯を描いた谷崎潤一郎賞＆柴田錬三郎賞受賞作。' },
+          { title: 'アンソーシャル ディスタンス', desc: 'コロナ禍の孤独と衝動を描いた織田作之助賞受賞作。' }
+        ]
+      },
+      {
+        id: 'machida_ko',
+        name: '町田 康',
+        furigana: 'まちだ こう',
+        era: '1962年生・パンク純文学',
+        primaryAward: 'tanizaki',
+        awards: ['第123回 芥川龍之介賞（2000年）', '第41回 谷崎潤一郎賞（2005年）', '第38回 川端康成文学賞（2012年）', '第20回 野間文芸新人賞', '第13回 萩原朔太郎賞'],
+        winningWork: '告白',
+        style: 'パンクロックの疾走感と古典落語・説経節のうねりが融合した唯一無二の饒舌体で、人間の滑稽さと哀切を爆笑とともに描き出す。',
+        recommended: [
+          { title: '告白', desc: '明治初期に実際に起きた「河内十人斬り」を題材に、言葉の通じなさと人間の業を描いた谷崎賞受賞の最高傑作。' },
+          { title: 'きれぎれ', desc: '自意識過剰な男の迷走を圧倒的なリズムで描いた芥川賞受賞作。' },
+          { title: 'くっすん大黒', desc: '野間文芸新人賞受賞。大黒天の像を拾ったダメ男の破天荒な日々を描く。' }
+        ]
+      },
+      {
+        id: 'hirano_keiichiro',
+        name: '平野 啓一郎',
+        furigana: 'ひらの けいいちろう',
+        era: '1975年生・分人主義の知性派',
+        primaryAward: 'noma_grand',
+        awards: ['第120回 芥川龍之介賞（1999年）', '第70回 読売文学賞（2019年）', '第2回 渡辺淳一文学賞'],
+        winningWork: 'ある男',
+        style: '23歳の現役京大生として擬古文の『日蝕』で衝撃のデビュー。現代の「分人主義」を提唱し、愛とアイデンティティの深淵を描き続ける。',
+        recommended: [
+          { title: 'マチネの終わりに', desc: 'クラシックギタリストと国際ジャーナリストのすれ違う愛を描いた大人の恋愛小説の金字塔。' },
+          { title: 'ある男', desc: '亡くなった夫が全くの別人だったことから始まる読売文学賞受賞の傑作。' },
+          { title: '日蝕', desc: '15世紀フランスを舞台に錬金術と異端を描いた芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'fujisawa_shu',
+        name: '藤沢 周',
+        furigana: 'ふじさわ しゅう',
+        era: '1959年生・都市の孤独と禅の文学',
+        primaryAward: 'akutagawa',
+        awards: ['第119回 芥川龍之介賞（1998年）'],
+        winningWork: 'ブエノスアイレス午前零時',
+        style: '現代都市を彷徨う人間の孤独な身体感覚から、鎌倉の禅宗寺院を舞台にした静謐な歴史小説まで鋭い筆致で描き出す。',
+        recommended: [
+          { title: 'ブエノスアイレス午前零時', desc: '雪国の温泉ホテルで働く青年と盲目の老女の幻想的な一夜を描いた芥川賞受賞作。' },
+          { title: '武曲', desc: '鎌倉の剣道家たちの魂のぶつかり合いを描いた代表作。' }
+        ]
+      },
+      {
+        id: 'hanamura_mangetsu',
+        name: '花村 萬月',
+        furigana: 'はなむら まんげつ',
+        era: '1955年生・生と性の圧倒的熱量',
+        primaryAward: 'akutagawa',
+        awards: ['第119回 芥川龍之介賞（1998年）', '第2回 小説推理新人賞'],
+        winningWork: 'ゲルマニウムの夜',
+        style: '聖書への深い造詣と過激なまでの身体描写を融合させ、神の不在と人間の原罪を激しいエネルギーで問い続ける。',
+        recommended: [
+          { title: 'ゲルマニウムの夜', desc: 'キリスト教の修道院を舞台に聖と俗の極限を描いた衝撃の芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'medoruma_shun',
+        name: '目取真 俊',
+        furigana: 'めどるま しゅん',
+        era: '1960年生・沖縄の魂と記憶',
+        primaryAward: 'kawabata',
+        awards: ['第117回 芥川龍之介賞（1997年）', '第26回 川端康成文学賞（2000年）', '第11回 木山捷平文学賞'],
+        winningWork: '水滴',
+        style: '沖縄戦の記憶と戦後沖縄の現実を、沖縄の自然・精霊・方言の力強い響きと融合させ、日本文学に深い問いを突きつける。',
+        recommended: [
+          { title: '水滴', desc: 'ある日突然右足が冬瓜のように腫れ、夜な夜な兵隊の霊が水を飲みに来る男を描いた芥川賞受賞作。' },
+          { title: '魂込め（まぶいぐみ）', desc: '川端康成文学賞受賞。沖縄の風土と記憶が結晶化した傑作短編集。' }
+        ]
+      },
+      {
+        id: 'kawakami_hiromi',
+        name: '川上 弘美',
+        furigana: 'かわかみ ひろみ',
+        era: '1958年生・日常と異界のあわい',
+        primaryAward: 'tanizaki',
+        awards: ['第115回 芥川龍之介賞（1996年）', '第37回 谷崎潤一郎賞（2001年）', '第60回 野間文芸賞（2007年）', '第67回 読売文学賞（2016年）', '第27回 泉鏡花文学賞'],
+        winningWork: 'センセイの鞄',
+        style: '日常のすぐ隣にある異界や不思議を、軽やかで柔らかな文体で自然体として描き出し、読む者を心地よい幻惑へと誘う。',
+        recommended: [
+          { title: 'センセイの鞄', desc: '高校時代の恩師と元生徒の静かで愛おしい恋を描いた谷崎潤一郎賞受賞作。' },
+          { title: '蛇を踏む', desc: '踏んでしまった蛇が人間の女性に姿を変えて居座る表題作を収めた芥川賞受賞作。' },
+          { title: '真鶴', desc: '海辺の町へ通う女性の記憶と幻想を描いた芸術選奨文部科学大臣賞受賞作。' }
+        ]
+      },
+      {
+        id: 'hosaka_kazushi',
+        name: '保坂 和志',
+        furigana: 'ほさか かずし',
+        era: '1956年生・世界の肯定の文学',
+        primaryAward: 'mishima',
+        awards: ['第113回 芥川龍之介賞（1995年）', '第8回 三島由紀夫賞（1995年）', '第49回 谷崎潤一郎賞（2013年）', '第66回 野間文芸賞（2013年）'],
+        winningWork: 'この人の閾（いき）',
+        style: '劇的な事件ではなく、猫との暮らしや友人との何気ない会話、そこに「世界が存在することの不思議」を静かに肯定する独自の文体。',
+        recommended: [
+          { title: 'この人の閾', desc: '高校時代の同級生を訪ねた午後の空気を描いた芥川賞受賞作。' },
+          { title: '季節の記憶', desc: '鎌倉での父と子と猫の穏やかな日々を綴った谷崎賞・平林たい子賞受賞の名作。' },
+          { title: '未明の闘争', desc: '意識と存在の深淵に迫る野間文芸賞受賞の大作。' }
+        ]
+      },
+      {
+        id: 'okuizumi_hikaru',
+        name: '奥泉 光',
+        furigana: 'おくいずみ ひかる',
+        era: '1956年生・本格派のストーリーテラー',
+        primaryAward: 'noma_grand',
+        awards: ['第110回 芥川龍之介賞（1994年）', '第6回 三島由紀夫賞（1993年）', '第62回 野間文芸賞（2009年）', '第50回 谷崎潤一郎賞（2014年）'],
+        winningWork: '東京自叙伝',
+        style: 'ミステリー・歴史・哲学・音楽を重厚な構造で織り上げ、人間の狂気や戦争の記憶を圧倒的な筆力で描き出す現代の巨匠。',
+        recommended: [
+          { title: '石の来歴', desc: '洞窟での体験と戦場での記憶が交錯する第110回芥川賞受賞作。' },
+          { title: 'ノヴァーリスの引用', desc: '地方大学の学生たちの奇妙な死と哲学をめぐる三島由紀夫賞受賞作。' },
+          { title: '東京自叙伝', desc: '東京の霊と歴史が語り出す谷崎潤一郎賞受賞の壮大な怪作。' }
+        ]
+      },
+      {
+        id: 'tawada_yoko',
+        name: '多和田 葉子',
+        furigana: 'たわだ ようこ',
+        era: '1960年生・日独二言語作家',
+        primaryAward: 'tanizaki',
+        awards: ['第108回 芥川龍之介賞（1993年）', '第39回 谷崎潤一郎賞（2003年）', '第64回 野間文芸賞（2011年）', '第64回 読売文学賞（2013年）', '第28回 泉鏡花文学賞', '全米図書賞翻訳部門'],
+        winningWork: '容疑者の夜行列車',
+        style: '日本語とドイツ語の二言語で創作を行い、言葉の網目をほどいて人間・動物・都市が変容する詩的でユーモラスな世界を創り出す。',
+        recommended: [
+          { title: '容疑者の夜行列車', desc: '二人称「あなた」がユーラシア大陸を夜行列車で旅する谷崎潤一郎賞受賞の傑作。' },
+          { title: '献灯使', desc: '鎖国した近未来の日本で老人が曾孫を見守る、全米図書賞受賞の代表作。' },
+          { title: '犬婿入り', desc: '民話と現代の団地生活が融合した芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'ogawa_yoko',
+        name: '小川 洋子',
+        furigana: 'おがわ ようこ',
+        era: '1962年生・静謐なる幻想',
+        primaryAward: 'tanizaki',
+        awards: ['第104回 芥川龍之介賞（1991年）', '第42回 谷崎潤一郎賞（2006年）', '第57回 読売文学賞（2004年）', '第32回 泉鏡花文学賞', '第7回 海燕新人文学賞'],
+        winningWork: 'ミーナの行進',
+        style: '透明感あふれる端正な文体で、記憶の消滅や小さな標本、密やかな愛など、静かで少し不穏な美しい世界を紡ぎ出す。',
+        recommended: [
+          { title: '博士の愛した数式', desc: '記憶が80分しか持たない数学博士と家政婦親子の温かな交流を描く読売文学賞受賞の不朽の名作。' },
+          { title: '密やかな結晶', desc: '島から記憶が一つずつ消えていく静謐なディストピア小説。国際ブッカー賞最終候補作。' },
+          { title: 'ミーナの行進', desc: '芦屋の洋館で過ごした少女時代の輝きを描いた谷崎潤一郎賞受賞作。' }
+        ]
+      },
+
+      // --- MISHIMA, OE, KAWABATA, TANIZAKI, NOMA, YOMIURI, KYOKA SPECIALISTS ---
+      {
+        id: 'takahashi_genichiro',
+        name: '高橋 源一郎',
+        furigana: 'たかはし げんいちろう',
+        era: '1951年生・ポストモダン文学',
+        primaryAward: 'mishima',
+        awards: ['第1回 三島由紀夫賞（1988年）', '第48回 谷崎潤一郎賞（2012年）', '第13回 伊藤整文学賞', '第4回 群像新人長編小説賞'],
+        winningWork: '優雅で感傷的な日本野球',
+        style: '現代詩・サブカルチャー・政治・野球を縦横無尽にサンプリングし、日本文学の「真面目さ」を軽やかに笑い飛ばす知の越境者。',
+        recommended: [
+          { title: '優雅で感傷的な日本野球', desc: '第1回三島由紀夫賞受賞作。失われた野球のルールを探す不思議な旅を描くポストモダン文学の傑作。' },
+          { title: 'さようなら、ギャングたち', desc: '詩的な断章が連なる日本現代文学史上の革命的デビュー作。' },
+          { title: '恋する原発', desc: '3.11以降の日本社会を痛烈な風刺と愛で描いた谷崎潤一郎賞受賞作。' }
+        ]
+      },
+      {
+        id: 'maijo_otaro',
+        name: '舞城 王太郎',
+        furigana: 'まいじょう おうたろう',
+        era: '1973年生・覆面の鬼才',
+        primaryAward: 'mishima',
+        awards: ['第16回 三島由紀夫賞（2003年）', '第19回 メフィスト賞（2001年）'],
+        winningWork: '阿修羅ガール',
+        style: '福井弁の疾走する一人称と、爆発的なエネルギー、そして家族や愛への切実な叫びが融合した唯一無二のスタイル。',
+        recommended: [
+          { title: '阿修羅ガール', desc: '女子高生アイコの怒りと愛が世界を駆け抜ける三島由紀夫賞受賞の傑作。' },
+          { title: '煙か土か食い物', desc: '奈津川家の狂気と絆を描いた衝撃のメフィスト賞受賞デビュー作。' },
+          { title: 'ディスコ探偵水曜日', desc: '想像力の限界を突破する壮大な長編ミステリー。' }
+        ]
+      },
+      {
+        id: 'hoshino_tomoyuki',
+        name: '星野 智幸',
+        furigana: 'ほしの ともゆき',
+        era: '1965年生・マジックリアリズム',
+        primaryAward: 'mishima',
+        awards: ['第13回 三島由紀夫賞（2000年）', '第19回 野間文芸新人賞（1997年）', '第67回 読売文学賞（2016年）', '第34回 文藝賞', '第43回 泉鏡花文学賞'],
+        winningWork: '目覚めよと人魚は歌う',
+        style: 'ラテンアメリカ文学のマジックリアリズムを日本の現代社会に移植し、家族・国家・ジェンダーの規範を幻想的かつ鋭利に揺さぶる。',
+        recommended: [
+          { title: '目覚めよと人魚は歌う', desc: '現実と幻想が溶け合うなかで愛と解放を描いた三島由紀夫賞受賞作。' },
+          { title: '俺俺', desc: '電話のなりすましをきっかけに「俺」が無限に増殖していく大江健三郎賞受賞作。' },
+          { title: '焔（ほむら）', desc: '現代社会の閉塞感に風穴を開ける読売文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'imamura_natsuko',
+        name: '今村 夏子',
+        furigana: 'いまむら なつこ',
+        era: '1980年生・不穏なる純粋さ',
+        primaryAward: 'mishima',
+        awards: ['第161回 芥川龍之介賞（2019年）', '第30回 三島由紀夫賞（2017年）', '第39回 野間文芸新人賞（2017年）', '第26回 太宰治賞'],
+        winningWork: '星の子',
+        style: '無垢で悪意のない主人公たちの語りを通じて、周囲の人々の微妙な違和感や人間の残酷さがじわじわと浮かび上がる独特の世界。',
+        recommended: [
+          { title: 'むらさきのスカートの女', desc: '近所の謎めいた女性を観察し続ける「わたし」の執着を描いた芥川賞受賞作。' },
+          { title: '星の子', desc: '怪しい宗教を信じる両親のもとで育つ少女の切ない純粋さを描いた野間文芸新人賞受賞作。' },
+          { title: 'こちらあみ子', desc: '太宰治賞＆三島賞を受賞した現代日本文学史に残る鮮烈なデビュー作。' }
+        ]
+      },
+      {
+        id: 'abe_kazushige',
+        name: '阿部 和重',
+        furigana: 'あべ かずしげ',
+        era: '1968年生・神町サーガと実験性',
+        primaryAward: 'noma_new',
+        awards: ['第132回 芥川龍之介賞（2005年）', '第21回 野間文芸新人賞（1999年）', '第46回 谷崎潤一郎賞（2010年）', '第37回 群像新人文学賞', '第64回 毎日出版文化賞'],
+        winningWork: 'グランド・フィナーレ',
+        style: '故郷・山形県東根市神町を舞台にした壮大な「神町サーガ」や、映画的モンタージュを駆使した前衛的手法で現代文学を牽引。',
+        recommended: [
+          { title: 'グランド・フィナーレ', desc: '雪国の町で再生を目指す男の静かな祈りを描いた芥川賞受賞作。' },
+          { title: 'ピストルズ', desc: '神町を舞台に一族の秘術と現代史が交錯する谷崎潤一郎賞受賞の大作。' },
+          { title: '無情の世界', desc: '野間文芸新人賞受賞の傑作短編集。' }
+        ]
+      },
+      {
+        id: 'furukawa_hideo',
+        name: '古川 日出男',
+        furigana: 'ふるかわ ひでお',
+        era: '1966年生・疾走する叙事詩',
+        primaryAward: 'mishima',
+        awards: ['第19回 三島由紀夫賞（2006年）', '第55回 日本推理作家協会賞', '第4回 日本SF大賞特別賞', '第67回 読売文学賞（2016年）'],
+        winningWork: 'LOVE',
+        style: '朗読パフォーマンスと小説執筆を往還し、圧倒的な速度と熱量の文体で東北の歴史・震災・動物と人間の物語を壮大に紡ぎ出す。',
+        recommended: [
+          { title: 'LOVE', desc: '東京と過去が交錯し愛の起源を疾走する三島由紀夫賞受賞作。' },
+          { title: 'アラビアの夜の種族', desc: 'ナポレオンのエジプト遠征と千夜一夜物語が交錯する壮大な冒険譚。' },
+          { title: '女たち三百人の裏切りの書', desc: '読売文学賞受賞の圧倒的エネルギーに満ちた怪作。' }
+        ]
+      },
+      {
+        id: 'sato_yuya',
+        name: '佐藤 友哉',
+        furigana: 'さとう ゆうや',
+        era: '1980年生・ゼロ年代の衝撃',
+        primaryAward: 'mishima',
+        awards: ['第20回 三島由紀夫賞（2007年）', '第21回 メフィスト賞（2001年）'],
+        winningWork: '1000の小説とバックベアード',
+        style: '北海道を拠点に、若者の自意識の爆発とポップカルチャーの感覚を純文学の極限まで押し広げ、ゼロ年代文学を象徴する作家となった。',
+        recommended: [
+          { title: '1000の小説とバックベアード', desc: '言葉と現実の境界が崩壊していく狂気と疾走の三島由紀夫賞受賞作。' },
+          { title: 'フリッカー式 鏡公彦にうってつけの殺人', desc: '20歳でメフィスト賞を受賞した衝撃のデビュー作。' }
+        ]
+      },
+      {
+        id: 'yamamoto_yukihisa_kashima_ken_azuma_hiroki',
+        name: '東 浩紀',
+        furigana: 'あずま ひろき',
+        era: '1971年生・批評家によるSF純文学',
+        primaryAward: 'mishima',
+        awards: ['第23回 三島由紀夫賞（2010年）', '第13回 サントリー学芸賞'],
+        winningWork: 'クォンタム・ファミリーズ',
+        style: '哲学者・批評家としての知見を小説に投入し、量子力学的多世界解釈と家族の喪失をめぐる知的なラブストーリーを構築した。',
+        recommended: [
+          { title: 'クォンタム・ファミリーズ', desc: '並行世界の娘から届いたメールをきっかけに家族の記憶が揺らぐ三島由紀夫賞受賞作。' }
+        ]
+      },
+      {
+        id: 'ito_keikaku',
+        name: '伊藤 計劃',
+        furigana: 'いとう けいかく',
+        era: '1974–2009・日本SFと文学の革命児',
+        primaryAward: 'mishima',
+        awards: ['第30回 日本SF大賞（2009年）', '第22回 三島由紀夫賞候補', '星雲賞'],
+        winningWork: 'ハーモニー',
+        style: '34歳で早世しながらも、言語・意識・管理社会の深淵を鋭利な知性と深い哀しみで描き出し、国内外の文学・アニメ界に絶大な影響を与えた。',
+        recommended: [
+          { title: '虐殺器官', desc: '「虐殺の文法」を操る男を追う特殊部隊員の視点から人間の言語と暴力を問う衝撃のデビュー作。' },
+          { title: 'ハーモニー', desc: '究極の医療福祉社会における「意識」の消滅を描く日本SF大賞受賞の遺作。' }
+        ]
+      },
+      {
+        id: 'murakami_haruki',
+        name: '村上 春樹',
+        furigana: 'むらかみ はるき',
+        era: '1949年生・世界文学の巨匠',
+        primaryAward: 'tanizaki',
+        awards: ['第21回 谷崎潤一郎賞（1985年）', '第4回 野間文芸新人賞（1982年）', '第47回 読売文学賞（1996年）', '第22回 群像新人文学賞', 'フランツ・カフカ賞'],
+        winningWork: '世界の終りとハードボイルド・ワンダーランド',
+        style: '洗練された都市的文体と深い無意識の井戸への下降を両立させ、喪失と再生の物語で世界中の読者を魅了し続ける。',
+        recommended: [
+          { title: '世界の終りとハードボイルド・ワンダーランド', desc: '二つのパラレルな世界が交錯する谷崎潤一郎賞受賞の傑作長編。' },
+          { title: 'ねじまき鳥クロニクル', desc: 'いなくなった猫と妻を探す男が歴史の闇と対峙する読売文学賞受賞作。' },
+          { title: '羊をめぐる冒険', desc: '野間文芸新人賞受賞。失われた友と幻の羊を追う初期三部作の到達点。' }
+        ]
+      },
+      {
+        id: 'kawakami_hiromi_ishii_shinji',
+        name: 'いしい しんじ',
+        furigana: 'いしい しんじ',
+        era: '1966年生・現代の語り部',
+        primaryAward: 'tanizaki',
+        awards: ['第59回 谷崎潤一郎賞（2023年）', '第17回 坪田譲治文学賞', '第29回 織田作之助賞'],
+        winningWork: '悪声',
+        style: '音楽のように響く言葉と幻想的な寓話性で、声や記憶、自然との交感を豊かに物語る稀有なストーリーテラー。',
+        recommended: [
+          { title: '悪声', desc: '「声」をめぐる壮大で奇妙な運命を圧倒的な筆力で描き切った谷崎潤一郎賞受賞作。' },
+          { title: 'トリツカレ男', desc: '何かに夢中になると他が見えなくなる男の純粋な愛を描いた世代を超えて愛される名作。' },
+          { title: '麦ふみクーツェ', desc: '音楽と奇跡に満ちた心温まる長編小説。' }
+        ]
+      },
+      {
+        id: 'kimura_kumi',
+        name: '木村 紅美',
+        furigana: 'きむら くみ',
+        era: '1976年生・現代純文学',
+        primaryAward: 'tanizaki',
+        awards: ['第60回 谷崎潤一郎賞（2024年）', '第101回 文学界新人賞'],
+        winningWork: '熊はどこにいるの',
+        style: '東北・盛岡を拠点に、土地の記憶や震災後の時間、動物と人間の境界を静かで深いまなざしで描き続ける。',
+        recommended: [
+          { title: '熊はどこにいるの', desc: '山と街のあわいに生きる人々の喪失と再生を描き、谷崎潤一郎賞に輝いた傑作長編。' },
+          { title: '雪子さんの足音', desc: '下宿屋の女主人と住人たちの不思議な交流を描いた映画化もされた人気作。' }
+        ]
+      },
+      {
+        id: 'horie_toshiyuki',
+        name: '堀江 敏幸',
+        furigana: 'ほりえ としゆき',
+        era: '1964年生・端正なる随想と小説',
+        primaryAward: 'tanizaki',
+        awards: ['第124回 芥川龍之介賞（2001年）', '第46回 谷崎潤一郎賞（2010年）', '第29回 川端康成文学賞（2003年）', '第12回 三島由紀夫賞（1999年）', '第56回 読売文学賞'],
+        winningWork: 'なずな',
+        style: 'フランス文学の教養に裏打ちされた気品ある文章で、古い本や街の片隅の記憶、人と人との穏やかな繋がりを静かに描き出す。',
+        recommended: [
+          { title: 'なずな', desc: '突然赤ん坊を託された中年男性と周囲の人々の温かい時間を描いた谷崎潤一郎賞受賞作。' },
+          { title: '熊の敷石', desc: 'フランス・ノルマンディーの友人宅での滞在を描いた芥川賞受賞作。' },
+          { title: 'おぱらばん', desc: '三島由紀夫賞受賞。日常のなかの美しい断片を集めた名作。' }
+        ]
+      },
+      {
+        id: 'kirino_natsuo',
+        name: '桐野 夏生',
+        furigana: 'きりの なつお',
+        era: '1951年生・現代社会の暗部と光',
+        primaryAward: 'tanizaki',
+        awards: ['第44回 谷崎潤一郎賞（2008年）', '第62回 読売文学賞（2011年）', '第118回 直木賞', '第39回 江戸川乱歩賞', '第31回 泉鏡花文学賞'],
+        winningWork: '東京島',
+        style: '女性たちの連帯と孤独、格差社会の闇を圧倒的な筆力で描き、ミステリーと純文学の境界を超えた傑作を次々と生み出す。',
+        recommended: [
+          { title: '東京島', desc: '無人島に漂着した1人の女性と多数の男たちのサバイバルを痛烈な皮肉で描いた谷崎賞受賞作。' },
+          { title: 'ナニカアル', desc: '戦時下の南方を旅した作家・林芙美子の情熱を描いた読売文学賞受賞作。' },
+          { title: 'グロテスク', desc: '泉鏡花文学賞受賞。エリート女性と妹の壮絶な人生を描く。' }
+        ]
+      },
+      {
+        id: 'ekuni_kaori',
+        name: '江國 香織',
+        furigana: 'えくに かおり',
+        era: '1964年生・透明な哀しみと愛',
+        primaryAward: 'tanizaki',
+        awards: ['第48回 谷崎潤一郎賞（2012年）', '第26回 川端康成文学賞（2000年）', '第130回 直木賞（2004年）', '第13回 島清恋愛文学賞'],
+        winningWork: '犬とハモニカ',
+        style: '透明感あふれる軽やかな文体のなかに、人間の孤独や愛の危うさ、日常の輝きを鮮やかに結晶化させる。',
+        recommended: [
+          { title: '犬とハモニカ', desc: '空港に居合わせた人々の人生が交錯する谷崎潤一郎賞受賞作。' },
+          { title: 'きらきらひかる', desc: 'アルコール依存症の妻と同性愛者の夫の特別な絆を描いた紫式部文学賞受賞の名作。' },
+          { title: '号泣する準備はできていた', desc: '切ない恋愛の瞬間を切り取った直木賞受賞短編集。' }
+        ]
+      },
+      {
+        id: 'inaba_mayumi',
+        name: '稲葉 真弓',
+        furigana: 'いなば まゆみ',
+        era: '1950–2014・自然との交感',
+        primaryAward: 'tanizaki',
+        awards: ['第47回 谷崎潤一郎賞（2011年）', '第28回 川端康成文学賞（2002年）', '第34回 伊藤整文学賞'],
+        winningWork: '半島へ',
+        style: '詩人としての繊細な感受性で、海や森の息吹と人間の生老病死を深く結びつけた美しい作品を残した。',
+        recommended: [
+          { title: '半島へ', desc: '海辺の半島の古い家に移り住んだ女性の、自然と共鳴する再生を描いた谷崎賞受賞作。' },
+          { title: '砂の肖像', desc: '川端康成文学賞受賞。静謐で美しい短編小説。' }
+        ]
+      },
+      {
+        id: 'tsushima_yuko',
+        name: '津島 佑子',
+        furigana: 'つしま ゆうこ',
+        era: '1947–2016・生命と神話の文学',
+        primaryAward: 'kawabata',
+        awards: ['第10回 川端康成文学賞（1983年）', '第34回 谷崎潤一郎賞（1998年）', '第51回 野間文芸賞（1998年）', '第6回 泉鏡花文学賞', '第56回 読売文学賞'],
+        winningWork: '火の山―山猿記',
+        style: '太宰治の次女として生まれながらも独自の文学世界を確立。母性・喪失・辺境の人々の声と神話的想像力を力強く描き続けた。',
+        recommended: [
+          { title: '火の山―山猿記', desc: '甲州から東京へと続く一族の百年を描いた谷崎潤一郎賞＆野間文芸賞受賞の大河小説。' },
+          { title: '寵児', desc: '想像妊娠をきっかけに自立を模索する女性を描いた女流文学賞受賞作。' },
+          { title: '黙市', desc: '川端康成文学賞受賞の研ぎ澄まされた名短編。' }
+        ]
+      },
+      {
+        id: 'furui_yoshikichi',
+        name: '古井 由吉',
+        furigana: 'ふるい よしきち',
+        era: '1937–2020・「内向の世代」の巨匠',
+        primaryAward: 'kawabata',
+        awards: ['第64回 芥川龍之介賞（1971年）', '第19回 谷崎潤一郎賞（1983年）', '第14回 川端康成文学賞（1987年）', '第50回 読売文学賞', '第52回 毎日出版文化賞'],
+        winningWork: '杳子',
+        style: '都市の群衆のなかの孤独や、狂気と正気のあわい、老いと死の感覚を、粘り強く幽玄な文体で追求し続けた。',
+        recommended: [
+          { title: '杳子（ようこ）', desc: '心の病を抱える女性と青年との山中での出会いを描いた芥川賞受賞の最高傑作。' },
+          { title: '槿（あさがお）', desc: '中年の男女の愛と幻想を描いた谷崎潤一郎賞受賞作。' },
+          { title: '白髪の唄', desc: '毎日出版文化賞受賞の円熟の傑作。' }
+        ]
+      },
+      {
+        id: 'kono_taeko',
+        name: '河野 多惠子',
+        furigana: 'こうの たえこ',
+        era: '1926–2015・戦後女流文学の巨匠',
+        primaryAward: 'kawabata',
+        awards: ['第49回 芥川龍之介賞（1963年）', '第12回 谷崎潤一郎賞（1976年）', '第7回 川端康成文学賞（1980年）', '第44回 野間文芸賞（1991年）', '第20回 読売文学賞'],
+        winningWork: 'みいら採り猟奇譚',
+        style: '日常の背後に潜むエロティシズムや人間の深層心理を、格調高く硬質な文体で彫り上げた戦後日本文学の巨匠。',
+        recommended: [
+          { title: 'みいら採り猟奇譚', desc: '夫婦の極限の愛の形を描き、野間文芸賞を受賞した代表作。' },
+          { title: '蟹', desc: '海辺の療養生活のなかの微細な心理を描いた芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'kakuta_mitsuyo',
+        name: '角田 光代',
+        furigana: 'かくた みつよ',
+        era: '1967年生・現代小説の旗手',
+        primaryAward: 'kawabata',
+        awards: ['第32回 川端康成文学賞（2006年）', '第48回 谷崎潤一郎賞（2012年）', '第132回 直木賞（2005年）', '第10回 野間文芸新人賞（1996年）', '第9回 海燕新人文学賞'],
+        winningWork: 'ロック母',
+        style: '人間の心の揺れや家族・友情・恋愛の機微を驚くほどの共感力と確かな筆力で描き、純文学から現代訳『源氏物語』まで幅広く活躍。',
+        recommended: [
+          { title: '対岸の彼女', desc: '専業主婦と女社長、二人の女性の過去と現在が交差する直木賞受賞作。' },
+          { title: 'かなたの子', desc: '母と子の切実な繋がりを描いた泉鏡花文学賞受賞作。' },
+          { title: '紙の月', desc: '平凡な主婦が巨額横領へと堕ちていく心理サスペンスの傑作。' }
+        ]
+      },
+      {
+        id: 'miyauchi_yusuke',
+        name: '宮内 悠介',
+        furigana: 'みやうち ゆうすけ',
+        era: '1979年生・知性と越境の物語',
+        primaryAward: 'kawabata',
+        awards: ['第43回 川端康成文学賞（2017年）', '第34回 三島由紀夫賞（2021年）', '第30回 山本周五郎賞', '第38回 日本SF大賞'],
+        winningWork: 'ラウリ・クースクのすべて',
+        style: '囲碁・将棋・SF・海外の歴史など多彩なモチーフを精緻な取材と知的構成力で描き切り、純文学とジャンルの壁を越える。',
+        recommended: [
+          { title: '盤上の夜', desc: '世界中のボードゲームに魅せられた人々を描くデビュー作にして直木賞・日本SF大賞候補作。' },
+          { title: 'カブールの園', desc: '日系アメリカ人家族の記憶を描いた芸術選奨文部科学大臣新人賞受賞作。' },
+          { title: 'ラウリ・クースクのすべて', desc: 'バルト三国を舞台に音楽と歴史を描く三島由紀夫賞受賞作。' }
+        ]
+      },
+      {
+        id: 'nagashima_yu',
+        name: '長嶋 有',
+        furigana: 'ながしま ゆう',
+        era: '1972年生・軽やかな観察眼',
+        primaryAward: 'oe',
+        awards: ['第1回 大江健三郎賞（2007年）', '第126回 芥川龍之介賞（2002年）', '第92回 文学界新人賞'],
+        winningWork: '夕子ちゃんの近道',
+        style: '団地の風景や家族の何気ない日常のなかに潜む可笑しみと哀愁を、絶妙な距離感と軽快なユーモアで描き出す。',
+        recommended: [
+          { title: '夕子ちゃんの近道', desc: '大江健三郎が自ら選んだ第1回大江健三郎賞受賞作。記憶と日常が交差する名作。' },
+          { title: '猛スピードで母は', desc: 'シングルマザーの母と息子の疾走感あふれる日々を描いた芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'okada_toshiki',
+        name: '岡田 利規',
+        furigana: 'おかだ としき',
+        era: '1973年生・演劇と小説の革新者',
+        primaryAward: 'oe',
+        awards: ['第2回 大江健三郎賞（2008年）', '第49回 岸田國士戯曲賞'],
+        winningWork: 'わたしたちに許された特別な時間の終わり',
+        style: '演劇カンパニー「チェルフィッチュ」主宰。口語の揺らぎや身体のぎこちなさをそのままテキスト化し、ゼロ年代以降の表現を一変させた。',
+        recommended: [
+          { title: 'わたしたちに許された特別な時間の終わり', desc: '同時代の若者たちの浮遊感と不安を独自の口語文体で捉えた大江賞受賞作。' },
+          { title: 'ブロッコリー・レボリューション', desc: '現代社会の奇妙な日常を軽やかに描く作品集。' }
+        ]
+      },
+      {
+        id: 'ando_reiji',
+        name: '安藤 礼二',
+        furigana: 'あんどう れいじ',
+        era: '1967年生・知の巨人を読み解く批評',
+        primaryAward: 'oe',
+        awards: ['第3回 大江健三郎賞（2009年）', '第45回 群像新人文学賞評論部門', '第37回 サントリー学芸賞'],
+        winningWork: '光の曼荼羅 日本文学論',
+        style: '折口信夫・南方熊楠・大江健三郎らをつなぎ、日本文学の深層に流れる神話的・宗教的想像力を鮮やかに解き明かす文芸批評家。',
+        recommended: [
+          { title: '光の曼荼羅 日本文学論', desc: '日本近代文学の根底にある「光と闇」の系譜を壮大に描き出した大江賞受賞作。' },
+          { title: '折口信夫', desc: '日本民俗学・国文学の巨人の生涯と思想に迫るサントリー学芸賞受賞作。' }
+        ]
+      },
+      {
+        id: 'nakamura_fuminori',
+        name: '中村 文則',
+        furigana: 'なかむら ふみのり',
+        era: '1977年生・闇と救済の文学',
+        primaryAward: 'oe',
+        awards: ['第4回 大江健三郎賞（2010年）', '第133回 芥川龍之介賞（2005年）', '第26回 野間文芸新人賞（2004年）', '第34回 新潮新人賞', '第68回 毎日出版文化賞'],
+        winningWork: '掏摸（スリ）',
+        style: 'ドストエフスキーの系譜に連なる実存的テーマを現代日本に蘇らせ、人間の悪・運命・孤独とそこからの微かな光を鋭利な文体で描く。',
+        recommended: [
+          { title: '掏摸（スリ）', desc: '天才的なスリの男が逃れられない「悪の運命」と対峙する大江賞受賞の世界的評価作。' },
+          { title: '土の中の子供', desc: '虐待の記憶を抱える青年の再生を描いた芥川賞受賞作。' },
+          { title: '教団X', desc: 'カルト教団と人間の善悪を壮大なスケールで描いたベストセラー。' }
+        ]
+      },
+      {
+        id: 'iwaki_kei',
+        name: '岩城 けい',
+        furigana: 'いわき けい',
+        era: '1971年生・オーストラリア在住作家',
+        primaryAward: 'oe',
+        awards: ['第8回 大江健三郎賞（2014年）', '第29回 太宰治賞（2013年）'],
+        winningWork: 'さようなら、オレンジ',
+        style: 'オーストラリアでの生活経験をもとに、異国で言葉を学びながら生きる移民女性たちの連帯と尊厳を瑞々しく描き出す。',
+        recommended: [
+          { title: 'さようなら、オレンジ', desc: 'アフリカからの難民女性と日本人主婦が英語教室で出会い、言葉を獲得していく大江健三郎賞受賞の感動作。' },
+          { title: 'Masato', desc: '異文化のなかで成長する少年を描いた心温まる長編。' }
+        ]
+      },
+
+      // --- MODERN & POSTWAR LITERARY GIANTS (野間文芸賞・読売文学賞・泉鏡花賞・芥川賞・谷崎賞) ---
+      {
+        id: 'oe_kenzaburo',
+        name: '大江 健三郎',
+        furigana: 'おおえ けんざぶろう',
+        era: '1935–2023・ノーベル文学賞',
+        primaryAward: 'noma_grand',
+        awards: ['第39回 芥川龍之介賞（1958年）', '第3回 谷崎潤一郎賞（1967年）', '第26回 野間文芸賞（1973年）', '第34回 読売文学賞（1983年）', 'ノーベル文学賞（1994年）'],
+        winningWork: '万延元年のフットボール',
+        style: '四国の森の谷間の神話的世界と、障害を持つ息子との共生、そして人類の危機への祈りを、濃密で独創的な文体で築き上げた巨匠。',
+        recommended: [
+          { title: '飼育', desc: '戦時中の山村に墜落した黒人兵と少年の濃密な夏を描いた23歳での芥川賞受賞作。' },
+          { title: '個人的な体験', desc: '障害を持って生まれた息子との葛藤と再生を描いた新潮社文学賞受賞の代表作。' },
+          { title: '万延元年のフットボール', desc: '谷崎潤一郎賞受賞。歴史と神話が交錯する日本戦後文学の金字塔。' }
+        ]
+      },
+      {
+        id: 'mishima_yukio',
+        name: '三島 由紀夫',
+        furigana: 'みしま ゆきお',
+        era: '1925–1970・美と滅びの美学',
+        primaryAward: 'noma_grand',
+        awards: ['第8回 読売文学賞（1957年）', '第2回 新潮社文学賞（1955年）', '第11回 毎日芸術賞'],
+        winningWork: '金閣寺',
+        style: '古典主義的な格調高い文体と劇的な構成力で、美・エロス・死の観念を極限まで彫琢し、世界文学史に名を刻んだ巨匠。',
+        recommended: [
+          { title: '金閣寺', desc: '吃音の学僧が金閣の圧倒的な美に魅入られ放火へと至る読売文学賞受賞の最高傑作。' },
+          { title: '仮面の告白', desc: '自らの内なる秘密と向き合い戦後文学に衝撃を与えた出世作。' },
+          { title: '豊饒の海（春の雪）', desc: '輪廻転生を軸に明治から昭和を描くライフワーク四部作の第一巻。' }
+        ]
+      },
+      {
+        id: 'abe_kobo',
+        name: '安部 公房',
+        furigana: 'あべ こうぼう',
+        era: '1924–1993・前衛文学の巨匠',
+        primaryAward: 'noma_grand',
+        awards: ['第25回 芥川龍之介賞（1951年）', '第14回 読売文学賞（1963年）', '第3回 谷崎潤一郎賞（1967年）'],
+        winningWork: '砂の女',
+        style: '実存主義とシュルレアリスムを融合し、アイデンティティの喪失や都市の疎外感を寓話的・実験的手法で描き、世界文学に多大な影響を与えた。',
+        recommended: [
+          { title: '砂の女', desc: '昆虫採集に出かけた男が砂丘の穴の底の家に閉じ込められる、読売文学賞受賞の世界的名作。' },
+          { title: '壁', desc: 'ある朝自分の名前を失った男の奇妙な遍歴を描いた芥川賞受賞作。' },
+          { title: '箱男', desc: '段ボール箱を被って都市を彷徨う男を描いた前衛小説の極北。' }
+        ]
+      },
+      {
+        id: 'endo_shusaku',
+        name: '遠藤 周作',
+        furigana: 'えんどう しゅうさく',
+        era: '1923–1996・魂の文学',
+        primaryAward: 'tanizaki',
+        awards: ['第33回 芥川龍之介賞（1955年）', '第2回 谷崎潤一郎賞（1966年）', '第32回 野間文芸賞（1979年）', '第47回 毎日出版文化賞'],
+        winningWork: '沈黙',
+        style: 'カトリック作家として「日本の風土とキリスト教」「人間の弱さと神の沈黙」という普遍的テーマを深い人間愛とユーモアで追求した。',
+        recommended: [
+          { title: '沈黙', desc: '江戸初期のキリシタン弾圧下、信仰と棄教の狭間で苦悩する宣教師を描いた谷崎賞受賞の世界的名作。' },
+          { title: '侍', desc: '慶長遣欧使節・支倉常長の旅を描いた野間文芸賞受賞作。' },
+          { title: '深い河', desc: 'それぞれの喪失を抱えてインド・ガンジス河を訪れる人々を描いた晩年の集大成。' }
+        ]
+      },
+      {
+        id: 'murakami_ryu',
+        name: '村上 龍',
+        furigana: 'むらかみ りゅう',
+        era: '1952年生・戦後現代文学',
+        primaryAward: 'noma_grand',
+        awards: ['第75回 芥川龍之介賞（1976年）', '第3回 野間文芸新人賞（1981年）', '第32回 谷崎潤一郎賞（1996年）', '第58回 野間文芸賞（2005年）', '第19回 群像新人文学賞'],
+        winningWork: '半島を出よ',
+        style: '圧倒的な視覚的・感覚的描写と社会構造への冷徹な洞察力を併せ持ち、日本文学に新たな時代の風穴を開け続けてきた。',
+        recommended: [
+          { title: '限りなく透明に近いブルー', desc: '基地の街・福生の若者たちの退廃と刹那を鮮烈な感覚描写で描き、社会現象となった芥川賞受賞作。' },
+          { title: 'コインロッカー・ベイビーズ', desc: 'コインロッカーに捨てられた二人の少年の破壊と再生を描く壮大な野間文芸新人賞受賞作。' },
+          { title: '半島を出よ', desc: '近未来の福岡占領を圧倒的リアリティで描いた野間文芸賞＆毎日出版文化賞受賞作。' }
+        ]
+      },
+      {
+        id: 'nakagami_kenji',
+        name: '中上 健次',
+        furigana: 'なかがみ けんじ',
+        era: '1946–1992・戦後生まれ初の芥川賞',
+        primaryAward: 'akutagawa',
+        awards: ['第74回 芥川龍之介賞（1976年）', '第31回 毎日出版文化賞', '第6回 芸術選奨新人賞'],
+        winningWork: '岬',
+        style: '紀州・熊野の「路地」を神話的空間へと高め、血縁の宿命と圧倒的な生命の暴力を、日本文学史上類を見ない熱量の文体で刻んだ。',
+        recommended: [
+          { title: '岬', desc: '紀州の路地を舞台に複雑な血縁の葛藤を描いた戦後生まれ初の芥川賞受賞作。' },
+          { title: '枯木灘', desc: '『岬』の主人公・秋幸の宿命と父との対決を描いた毎日出版文化賞受賞の最高峰。' },
+          { title: '千年の愉楽', desc: '路地の産婆・オリュウノオバの記憶を通じて中本の血脈を描く幻想的連作集。' }
+        ]
+      },
+      {
+        id: 'takahashi_takako',
+        name: '高橋 たか子',
+        furigana: 'たかはし たかこ',
+        era: '1932–2013・魂の深淵と悪の美学',
+        primaryAward: 'kyoka_ito',
+        awards: ['第5回 泉鏡花文学賞（1977年）', '第38回 読売文学賞（1987年）', '第11回 田村俊子賞'],
+        winningWork: '誘惑者',
+        style: 'カトリックの霊性と人間の心の奥底に潜む「悪」や孤独への憧れを、透明で冷徹な文体によって深く掘り下げた。',
+        recommended: [
+          { title: '誘惑者', desc: '三原山での自殺事件を背景に人間の魂の深淵を描いた泉鏡花文学賞受賞作。' },
+          { title: '怒りの子', desc: '読売文学賞受賞の代表長編。' }
+        ]
+      },
+      {
+        id: 'kanai_mieko',
+        name: '金井 美恵子',
+        furigana: 'かない みえこ',
+        era: '1947年生・知性と感覚の言語宇宙',
+        primaryAward: 'kyoka_ito',
+        awards: ['第16回 泉鏡花文学賞（1988年）', '第16回 伊藤整文学賞（2005年）', '第8回 太宰治賞優秀作'],
+        winningWork: 'タマや',
+        style: '映画・絵画・文学への膨大な教養と、綿密で軽やかな饒舌体によって、日常の細部と芸術の喜びを豊かに織り上げる。',
+        recommended: [
+          { title: 'タマや', desc: '猫と若い作家をめぐる洗練されたユーモアと知性に満ちた泉鏡花文学賞受賞作。' },
+          { title: '噂の娘', desc: '戦後昭和の地方都市の空気を鮮やかに描いた伊藤整文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'kurahashi_yumiko',
+        name: '倉橋 由美子',
+        furigana: 'くらはし ゆみこ',
+        era: '1935–2005・反世界の寓話作家',
+        primaryAward: 'kyoka_ito',
+        awards: ['第15回 泉鏡花文学賞（1987年）', '第9回 田村俊子賞', '第2回 女流文学賞'],
+        winningWork: 'アマノン国往還記',
+        style: 'カフカや神話・古典を自在にパロディ化し、現実の風俗を排した知的で毒のある「反世界」の寓話小説を築き上げた。',
+        recommended: [
+          { title: 'アマノン国往還記', desc: '女性だけが支配する国を訪れた宣教師の記録を描く泉鏡花文学賞受賞の痛快な風刺小説。' },
+          { title: '大人になるための残酷童話', desc: '古今東西の童話を大人向けに転覆させた人気短編集。' }
+        ]
+      },
+      {
+        id: 'yamada_eimi',
+        name: '山田 詠美',
+        furigana: 'やまだ えいみ',
+        era: '1959年生・魂の自由と愛の文体',
+        primaryAward: 'tanizaki',
+        awards: ['第22回 文藝賞（1985年）', '第97回 直木賞（1987年）', '第23回 泉鏡花文学賞（1995年）', '第53回 読売文学賞（2002年）', '第41回 谷崎潤一郎賞（2005年）', '第65回 野間文芸賞（2012年）'],
+        winningWork: '風味絶佳',
+        style: '人間の尊厳と魂の自由、そして言葉を超えた愛の感覚を、圧倒的なリズム感と官能的かつ端正な日本語で描き続ける。',
+        recommended: [
+          { title: '風味絶佳', desc: '「砂糖菓子の弾丸」のように甘く切ない恋の瞬間を描いた谷崎潤一郎賞受賞短編集。' },
+          { title: 'ベッドタイムアイズ', desc: '文藝賞受賞の衝撃のデビュー作。' },
+          { title: 'ぼくは勉強ができない', desc: '自由な心を持つ高校生を描いた世代を超えて愛される青春小説。' }
+        ]
+      },
+      {
+        id: 'shono_yoriko',
+        name: '笙野 頼子',
+        furigana: 'しょうの よりこ',
+        era: '1956年生・孤独と闘う前衛純文学',
+        primaryAward: 'noma_grand',
+        awards: ['第111回 芥川龍之介賞（1994年）', '第7回 三島由紀夫賞（1994年）', '第13回 野間文芸新人賞（1991年）', '第57回 野間文芸賞（2004年）', '第29回 泉鏡花文学賞', '第15回 伊藤整文学賞'],
+        winningWork: '金毘羅',
+        style: '文学賞三冠（野間新人・三島・芥川）を達成。夢と現実の境界、女性の孤独と社会への異議申し立てを圧倒的エネルギーで描く。',
+        recommended: [
+          { title: 'タイムスリップ・コンビナート', desc: '夢のなかの電話に導かれて海辺のコンビナートへ旅する芥川賞受賞作。' },
+          { title: '二百回忌', desc: '死者と生者が交錯する祝祭を描いた三島由紀夫賞受賞作。' },
+          { title: '金毘羅', desc: '野間文芸賞受賞。自らの半生と神話を融合させた大作。' }
+        ]
+      },
+      {
+        id: 'matsuura_rieko',
+        name: '松浦 理英子',
+        furigana: 'まつうら りえこ',
+        era: '1958年生・関係性の常識を覆す純文学',
+        primaryAward: 'noma_grand',
+        awards: ['第59回 読売文学賞（2008年）', '第1回 文学界新人賞（1978年）', '第34回 女流文学賞'],
+        winningWork: '犬身',
+        style: '「恋愛」や「家族」という既成の枠組みにとらわれない親密な人間関係の可能性を、端正で知的な文体によって探究し続ける。',
+        recommended: [
+          { title: '犬身', desc: '愛する女性の飼い犬に生まれ変わった女性の幸福と葛藤を描く読売文学賞受賞の傑作。' },
+          { title: '親指Pの修業時代', desc: 'ある日突然右足の親指がペニスになってしまった女性の冒険を描く女流文学賞受賞作。' },
+          { title: 'ナチュラル・ウーマン', desc: '女性同士の繊細な愛を描いた初期代表作。' }
+        ]
+      },
+      {
+        id: 'sakaki_kunio_tsuji_kunio',
+        name: '辻 邦生',
+        furigana: 'つじ くにお',
+        era: '1925–1999・物語の美とヨーロッパ精神',
+        primaryAward: 'tanizaki',
+        awards: ['第8回 谷崎潤一郎賞（1972年）', '第47回 毎日芸術賞', '日本芸術院賞'],
+        winningWork: '背教者ユリアヌス',
+        style: 'フランス留学の経験をもとに、ルネサンスや古代ローマ、昭和の知的世界を舞台に、気品あふれる物語文学を築き上げた。',
+        recommended: [
+          { title: '背教者ユリアヌス', desc: 'キリスト教化進むローマ帝国で古代の美を守ろうとした皇帝の生涯を描く毎日芸術賞受賞の大河小説。' },
+          { title: '嵯峨野明月記', desc: '本阿弥光悦や俵屋宗達ら京の芸術家たちの魂の交響を描く名作。' }
+        ]
+      },
+      {
+        id: 'maruya_saiichi',
+        name: '丸谷 才一',
+        furigana: 'まるや さいいち',
+        era: '1925–2012・知性とユーモアの風俗小説',
+        primaryAward: 'tanizaki',
+        awards: ['第59回 芥川龍之介賞（1968年）', '第8回 谷崎潤一郎賞（1972年）', '第38回 野間文芸賞（1985年）', '第45回 読売文学賞（1994年）', '第1回 川端康成文学賞（1974年）'],
+        winningWork: 'たった一人の反乱',
+        style: '英文学と日本古典文学への深い造詣を背景に、徴兵拒否や市民生活のユーモアを洗練された文体で描いた戦後文学の巨星。',
+        recommended: [
+          { title: 'たった一人の反乱', desc: '通産省の元官僚の市民生活が思いがけない騒動に巻き込まれる谷崎潤一郎賞受賞の傑作。' },
+          { title: '年の残り', desc: '老医師の過去と現在が交錯する芥川賞受賞作。' },
+          { title: '樹影譚', desc: '川端康成文学賞受賞。記憶と文学の謎をめぐる名作。' }
+        ]
+      },
+      {
+        id: 'yoshiyuki_junnosuke',
+        name: '吉行 淳之介',
+        furigana: 'よしゆき じゅんのすけ',
+        era: '1924–1994・美学とダンディズム',
+        primaryAward: 'tanizaki',
+        awards: ['第31回 芥川龍之介賞（1954年）', '第6回 谷崎潤一郎賞（1970年）', '第31回 野間文芸賞（1978年）', '第26回 読売文学賞'],
+        winningWork: '暗室',
+        style: '「第三の新人」の代表格。無駄を削ぎ落とした端正で粋な文体で、男女の機微や人間の孤独、生の哀しみを洗練された美学へと昇華させた。',
+        recommended: [
+          { title: '暗室', desc: '一人の作家と複数の女性たちとの関係を研ぎ澄まされた感覚で描いた谷崎潤一郎賞受賞作。' },
+          { title: '夕暮まで', desc: '愛と執着の微妙な均衡を描いた野間文芸賞受賞作。' },
+          { title: '驟雨', desc: '戦後の街の片隅での男女の出会いを鮮やかに描いた芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'yasuoka_shotaro',
+        name: '安岡 章太郎',
+        furigana: 'やすおか しょうたろう',
+        era: '1920–2013・第三の新人の旗手',
+        primaryAward: 'noma_grand',
+        awards: ['第29回 芥川龍之介賞（1953年）', '第13回 野間文芸賞（1960年）', '第27回 読売文学賞（1976年）', '第34回 毎日出版文化賞'],
+        winningWork: '海辺の光景',
+        style: '劣等感や怠惰を抱えた「弱者」の視点から、ユーモアとペーソスをもって家族や戦後社会の本質を鋭く描き出した。',
+        recommended: [
+          { title: '海辺の光景', desc: '精神を病んだ母の死と父との関係を静謐に描いた野間文芸賞受賞の最高傑作。' },
+          { title: 'ガラスの靴・悪い仲間', desc: '戦後の青春の気だるさと可笑しみを描いた初期代表短編集。' }
+        ]
+      },
+      {
+        id: 'shono_junzo',
+        name: '庄野 潤三',
+        furigana: 'しょうの じゅんぞう',
+        era: '1921–2009・日常の祈りの文学',
+        primaryAward: 'noma_grand',
+        awards: ['第32回 芥川龍之介賞（1955年）', '第22回 野間文芸賞（1969年）', '第17回 読売文学賞（1966年）', '第7回 新潮社文学賞'],
+        winningWork: '夕べの雲',
+        style: '夫婦や子供たちとの平穏な日々の暮らしのなかに潜む危機と、それを乗り越える静かな祈りを温かく格調高い文体で描き続けた。',
+        recommended: [
+          { title: '夕べの雲', desc: '多摩丘陵の家で暮らす一家の四季折々の日々を描いた読売文学賞受賞の名作。' },
+          { title: '紺野機業場', desc: '野間文芸賞受賞。地方の織物工場をめぐる人々の誠実な生を描く。' },
+          { title: 'プールサイド小景・静物', desc: '日常の幸福のすぐ隣にある危うさを描いた代表短編集。' }
+        ]
+      },
+      {
+        id: 'kaiko_takeshi',
+        name: '開高 健',
+        furigana: 'かいこう たけし',
+        era: '1930–1989・行動する巨匠',
+        primaryAward: 'akutagawa',
+        awards: ['第38回 芥川龍之介賞（1958年）', '第22回 毎日出版文化賞（1968年）', '第10回 日本文学大賞'],
+        winningWork: '輝ける闇',
+        style: 'コピーライター出身ならではの鮮烈な比喩と、ベトナム戦争従軍や世界秘境釣行などの行動力に裏打ちされた豊饒な文体で人間を描き尽くした。',
+        recommended: [
+          { title: '輝ける闇', desc: 'ベトナム戦争の戦場で人間の生と死の極限を見つめた毎日出版文化賞受賞の最高傑作。' },
+          { title: '裸の王様', desc: '画一的な教育に閉じ込められた少年を解放しようとする画家の芥川賞受賞作。' },
+          { title: 'オーパ！', desc: 'アマゾン川での巨大魚釣行を圧倒的筆力で描いた紀行文学の金字塔。' }
+        ]
+      },
+      {
+        id: 'shibata_sho',
+        name: '柴田 翔',
+        furigana: 'しばた しょう',
+        era: '1935年生・青春の古典',
+        primaryAward: 'akutagawa',
+        awards: ['第51回 芥川龍之介賞（1964年）'],
+        winningWork: 'されどわれらが日々――',
+        style: 'ドイツ文学者としての知性と繊細な抒情性で、60年安保後の若者たちの挫折と愛を清冽に描き、時代を超えた青春の古典となった。',
+        recommended: [
+          { title: 'されどわれらが日々――', desc: '理想を失った時代の若者たちの愛と迷いを書簡体などで描いたベストセラー芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'tanabe_seiko',
+        name: '田辺 聖子',
+        furigana: 'たなべ せいこ',
+        era: '1928–2019・上方文学と恋愛の巨匠',
+        primaryAward: 'akutagawa',
+        awards: ['第50回 芥川龍之介賞（1964年）', '第26回 女流文学賞', '第46回 菊池寛賞', '文化勲章'],
+        winningWork: '感傷旅行（センチメンタル・ジャーニィ）',
+        style: '大阪弁の豊かなユーモアと人間への深い肯定感で、大人の恋愛や古典文学の現代語訳まで多くの読者に愛され続けた。',
+        recommended: [
+          { title: 'ジョゼと虎と魚たち', desc: '車椅子の少女と大学生の切なく鮮やかな恋を描いた不朽の名短編。' },
+          { title: '新源氏物語', desc: '古典『源氏物語』の魅力を現代に蘇らせた大ベストセラー。' }
+        ]
+      },
+      {
+        id: 'henmi_yo',
+        name: '辺見 庸',
+        furigana: 'へんみ よう',
+        era: '1944年生・魂を揺さぶる言葉',
+        primaryAward: 'akutagawa',
+        awards: ['第105回 芥川龍之介賞（1991年）', '第16回 講談社ノンフィクション賞'],
+        winningWork: '自動起床装置',
+        style: '元共同通信記者としての鋭い現実認識と、詩人としての極限まで研ぎ澄まされた言語感覚で、現代の暴力と生を問い続ける。',
+        recommended: [
+          { title: '自動起床装置', desc: '通信社の夜勤デスクの孤独と不眠を描いた芥川賞受賞作。' },
+          { title: 'もの食う人びと', desc: '世界各地の紛争地や貧困の現場で「食べること」を通じて人間を見つめた名著。' }
+        ]
+      },
+      {
+        id: 'yoshimoto_banana',
+        name: 'よしもと ばなな',
+        furigana: 'よしもと ばなな',
+        era: '1964年生・世界が愛する癒やしの文学',
+        primaryAward: 'noma_new',
+        awards: ['第2回 山本周五郎賞（1989年）', '第6回 海燕新人文学賞（1987年）', '第16回 泉鏡花文学賞（1988年）', '第5回 紫式部文学賞'],
+        winningWork: 'TUGUMI',
+        style: '大切な人の死や喪失を抱えた人々が、食事や日常の温もりを通じて静かに再生していく姿を透明感のある文体で描き、世界中で愛読される。',
+        recommended: [
+          { title: 'キッチン', desc: '台所を愛する少女と不思議な親子の再生を描き、海燕新人文学賞・泉鏡花賞を受賞した不朽の名作。' },
+          { title: 'TUGUMI（つぐみ）', desc: '病弱でわがままな美少女つぐみと過ごした海辺の夏を描いた山本周五郎賞受賞作。' },
+          { title: 'アムリタ', desc: '記憶喪失と家族の愛を描いた紫式部文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'tsuji_hitonari',
+        name: '辻 仁成',
+        furigana: 'つじ ひとなり',
+        era: '1959年生・音楽と文学の越境',
+        primaryAward: 'akutagawa',
+        awards: ['第116回 芥川龍之介賞（1997年）', '第13回 すばる文学賞（1989年）', 'フェミナ賞外国小説賞'],
+        winningWork: '海峡の光',
+        style: 'ロックミュージシャンとしての感性と繊細な抒情性を兼ね備え、思春期の孤独からパリでの人生の機微まで幅広く描き出す。',
+        recommended: [
+          { title: '海峡の光', desc: '函館の刑務所を舞台に再会したかつての同級生を描く芥川賞受賞作。' },
+          { title: 'ピアニシモ', desc: '転校生の少年の孤独と内なる声を描いたすばる文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'yoshida_shuichi',
+        name: '吉田 修一',
+        furigana: 'よしだ しゅういち',
+        era: '1968年生・現代日本小説の王道',
+        primaryAward: 'akutagawa',
+        awards: ['第127回 芥川龍之介賞（2002年）', '第15回 山本周五郎賞（2002年）', '第84回 文学界新人賞', '第61回 毎日出版文化賞', '第68回 芸術選奨文部科学大臣賞'],
+        winningWork: 'パーク・ライフ',
+        style: '現代の若者の浮遊感を描いた純文学から、社会の裏側と人間の業を重厚に描くエンターテインメント大作まで圧倒的な完成度を誇る。',
+        recommended: [
+          { title: 'パーク・ライフ', desc: '日比谷公園で出会った男女の静かな交流を描いた芥川賞受賞作。' },
+          { title: 'パレード', desc: 'ルームシェアする男女5人の表面的な優しさと闇を描いた山本周五郎賞受賞作。' },
+          { title: '悪人', desc: '一つの殺人事件をめぐり加害者と被害者双方の孤独を描いた毎日出版文化賞受賞の最高傑作。' }
+        ]
+      },
+      {
+        id: 'shimamoto_rio',
+        name: '島本 理生',
+        furigana: 'しまもと りお',
+        era: '1983年生・恋愛と家族の深層',
+        primaryAward: 'noma_new',
+        awards: ['第25回 野間文芸新人賞（2003年）', '第159回 直木賞（2018年）', '第44回 群像新人文学賞優秀作', '第21回 島清恋愛文学賞'],
+        winningWork: 'リトル・バイ・リトル',
+        style: '10代でのデビュー以来、傷ついた心を持つ人々の恋愛や家族の再生を、瑞々しくも芯の強い筆致で描き続けている。',
+        recommended: [
+          { title: 'リトル・バイ・リトル', desc: '当時の最年少記録（20歳）で野間文芸新人賞を受賞した瑞々しい成長物語。' },
+          { title: 'ファーストラヴ', desc: '女子大生による父親殺害事件の動機を追う臨床心理士の葛藤を描いた直木賞受賞作。' },
+          { title: 'Red', desc: '島清恋愛文学賞受賞。愛と自立を見つめ直す大人の恋愛小説。' }
+        ]
+      },
+      {
+        id: 'kaneko_kaoru',
+        name: '金子 薫',
+        furigana: 'かねこ かおる',
+        era: '1986年生・幻想と寓話の純文学',
+        primaryAward: 'noma_new',
+        awards: ['第43回 野間文芸新人賞（2021年）', '第51回 文藝賞（2014年）'],
+        winningWork: '道化むしの母',
+        style: '奇妙な風習や幻想的な設定を静謐で美しい文体で描き、人間の記憶と身体の変容を寓話的に浮かび上がらせる。',
+        recommended: [
+          { title: '道化むしの母', desc: '幻想的なモチーフを通じて母と子の記憶を描いた野間文芸新人賞受賞作。' },
+          { title: 'アルタッドに捧ぐ', desc: '文藝賞受賞の独創的なデビュー作。' }
+        ]
+      },
+      {
+        id: 'kono_taeko_matsuura_hisaki',
+        name: '松浦 寿輝',
+        furigana: 'まつうら ひさき',
+        era: '1954年生・詩と小説の知性派',
+        primaryAward: 'akutagawa',
+        awards: ['第123回 芥川龍之介賞（2000年）', '第55回 読売文学賞（2004年）', '第15回 三島由紀夫賞（2002年）', '第71回 野間文芸賞（2018年）', '第8回 萩原朔太郎賞'],
+        winningWork: '花腐し',
+        style: 'フランス文学者・詩人としての研ぎ澄まされた言語感覚で、雨に煙る都市の廃墟や記憶の迷宮を官能的かつ知的に描き出す。',
+        recommended: [
+          { title: '花腐し', desc: '雨の続く新宿の街を舞台に映画監督と脚本家の記憶が交錯する芥川賞受賞作。' },
+          { title: '半島', desc: '読売文学賞受賞の静謐な長編小説。' },
+          { title: '人外', desc: '野間文芸賞受賞作。' }
+        ]
+      },
+      {
+        id: 'takahashi_genichiro_genyu_sokyu',
+        name: '玄侑 宗久',
+        furigana: 'げんゆう そうきゅう',
+        era: '1956年生・禅僧作家の死生観',
+        primaryAward: 'akutagawa',
+        awards: ['第125回 芥川龍之介賞（2001年）'],
+        winningWork: '中陰の花',
+        style: '福島県三春町の臨済宗福聚寺住職としての仏教的視座と軽やかなユーモアで、生と死のあわい（中陰）を温かく描き出す。',
+        recommended: [
+          { title: '中陰の花', desc: '山寺の住職と不思議な霊感を持つ女性との交流を描いた芥川賞受賞作。' },
+          { title: 'アブラクサスの祭', desc: '元ロックミュージシャンの禅僧が音楽と信仰の狭間で揺れる代表作。' }
+        ]
+      },
+      {
+        id: 'daido_tamaki',
+        name: '大道 珠貴',
+        furigana: 'だいどう たまき',
+        era: '1966年生・福岡発の人間観察',
+        primaryAward: 'akutagawa',
+        awards: ['第128回 芥川龍之介賞（2003年）', '第29回 九州芸術祭文学賞'],
+        winningWork: 'しょっぱいドライブ',
+        style: '人間の身勝手さや可笑しみ、年齢を重ねることのリアルを、飾り気のない率直な語りとユーモアで生き生きと描き出す。',
+        recommended: [
+          { title: 'しょっぱいドライブ', desc: '28歳年上の男性との奇妙な同棲生活と別れを軽やかに描いた芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'mori_makoto_mobu_norio',
+        name: 'モブ・ノリオ',
+        furigana: 'もぶ のりお',
+        era: '1970年生・ラップと介護の純文学',
+        primaryAward: 'akutagawa',
+        awards: ['第131回 芥川龍之介賞（2004年）', '第98回 文学界新人賞（2004年）'],
+        winningWork: '介護入門',
+        style: 'ヒップホップのライムとビートを日本語の散文に持ち込み、祖母の介護をする引きこもり青年の日々を疾走感あふれる文体で刻んだ。',
+        recommended: [
+          { title: '介護入門', desc: '大麻とラップと祖母の介護が交錯する、日本文学の文体を一新した芥川賞受賞作。' }
+        ]
+      },
+      {
+        id: 'itoyama_akiko',
+        name: '絲山 秋子',
+        furigana: 'いとやま あきこ',
+        era: '1966年生・地方都市と不器用な愛',
+        primaryAward: 'akutagawa',
+        awards: ['第134回 芥川龍之介賞（2006年）', '第96回 文学界新人賞（2003年）', '第30回 川端康成文学賞（2004年）', '第51回 谷崎潤一郎賞（2015年）'],
+        winningWork: '沖で待つ',
+        style: '営業職としての勤務経験と地方都市のリアルな空気感を背景に、恋愛を超えた男女の友情や働く者の孤独を骨太に描き出す。',
+        recommended: [
+          { title: '沖で待つ', desc: '亡くなった同期社員との約束を果たすため福岡へ旅立つ芥川賞受賞作。' },
+          { title: '薄情', desc: '谷崎潤一郎賞受賞。現代の孤独と繋がりを深く描く長編。' },
+          { title: '袋小路の男', desc: '川端康成文学賞受賞作収録。' }
+        ]
+      },
+      {
+        id: 'kuroi_senji',
+        name: '黒井 千次',
+        furigana: 'くろい せんじ',
+        era: '1932年生・「内向の世代」の重鎮',
+        primaryAward: 'tanizaki',
+        awards: ['第20回 谷崎潤一郎賞（1984年）', '第46回 野間文芸賞（1993年）', '第53回 毎日出版文化賞', '第22回 芸術選奨新人賞'],
+        winningWork: '群棲',
+        style: '企業勤務の経験から「組織と個人」「現代の家庭の揺らぎ」を緻密な連作形式によって描き出し、現代文学の礎を築いた。',
+        recommended: [
+          { title: '群棲', desc: '郊外の住宅地に暮らす4つの家族の日常と亀裂を描いた谷崎潤一郎賞受賞の連作長編。' },
+          { title: 'カーテンコール', desc: '野間文芸賞受賞作。' }
+        ]
+      },
+      {
+        id: 'ogawa_kunio',
+        name: '小川 国夫',
+        furigana: 'おがわ くにお',
+        era: '1927–2008・光と影の硬質な文体',
+        primaryAward: 'noma_grand',
+        awards: ['第47回 読売文学賞（1996年）', '第13回 川端康成文学賞（1986年）', '第22回 芸術選奨新人賞'],
+        winningWork: '悲しみの港',
+        style: '地中海沿岸の旅と故郷・静岡の風土を背景に、簡潔で彫刻のように硬質な文体で人間の罪と救済を描き続けた。',
+        recommended: [
+          { title: 'アポロンの島', desc: '地中海を旅する青年の光と影を刻んだ伝説の処女短編集。' },
+          { title: '悲しみの港', desc: '読売文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'takahashi_mutsuo_tomioka_taeko',
+        name: '富岡 多惠子',
+        furigana: 'とみおか たえこ',
+        era: '1935–2023・詩と小説の越境者',
+        primaryAward: 'noma_grand',
+        awards: ['第50回 野間文芸賞（1997年）', '第11回 泉鏡花文学賞（1983年）', '第26回 女流文学賞', '第8回 H氏賞'],
+        winningWork: 'ひべるにあ島紀行',
+        style: '現代詩の旗手から小説家・批評家へと転身。大阪の庶民の生命力と人間関係の虚構を鋭く軽快な文体で暴き出した。',
+        recommended: [
+          { title: 'ひべるにあ島紀行', desc: 'アイルランドの記憶と日本の現在が交錯する野間文芸賞受賞作。' },
+          { title: '波うつ土地', desc: '泉鏡花文学賞受賞の代表作。' }
+        ]
+      },
+      {
+        id: 'hayashi_kyoko',
+        name: '林 京子',
+        furigana: 'はやし きょうこ',
+        era: '1930–2017・長崎の記憶を刻む文学',
+        primaryAward: 'noma_grand',
+        awards: ['第73回 芥川龍之介賞（1975年）', '第53回 野間文芸賞（2000年）', '第10回 川端康成文学賞（1983年）', '第23回 谷崎潤一郎賞（1987年）', '第15回 群像新人文学賞'],
+        winningWork: '祭りの場',
+        style: '14歳で長崎の原爆に被爆した体験を原点に、命の尊厳と核時代の矛盾を静かで揺るぎない筆致で生涯書き続けた。',
+        recommended: [
+          { title: '祭りの場', desc: '長崎での被爆体験とその後の歳月を圧倒的リアリティで描いた芥川賞受賞作。' },
+          { title: '長い時間をかけた人間の経験', desc: '野間文芸賞受賞の晩年の傑作。' },
+          { title: 'やすらかに今はねむり給え', desc: '谷崎潤一郎賞受賞作。' }
+        ]
+      },
+      {
+        id: 'kaga_otohiko',
+        name: '加賀 乙彦',
+        furigana: 'かが おとひこ',
+        era: '1929–2023・精神科医による壮大な人間ドラマ',
+        primaryAward: 'tanizaki',
+        awards: ['第9回 谷崎潤一郎賞（1973年）', '第50回 毎日出版文化賞', '第11回 大佛次郎賞', '日本芸術院賞'],
+        winningWork: '帰らざる夏',
+        style: '精神科医・犯罪学者としての経験を土台に、昭和の戦争と家族の歴史を重厚な本格長編小説として結晶化させた。',
+        recommended: [
+          { title: '帰らざる夏', desc: '陸軍幼年学校生の少年たちの純粋さと終戦の悲劇を描いた谷崎潤一郎賞受賞作。' },
+          { title: '永遠の都', desc: '戦前から戦後にかけての一族の運命を描く壮大な大河小説。' }
+        ]
+      },
+      {
+        id: 'tsujii_takashi_ino_masahiko_shimada_masahiko',
+        name: '島田 雅彦',
+        furigana: 'しまだ まさひこ',
+        era: '1961年生・遊牧民のアイロニー',
+        primaryAward: 'noma_grand',
+        awards: ['第6回 野間文芸新人賞（1984年）', '第18回 泉鏡花文学賞（1990年）', '第56回 毎日出版文化賞', '第68回 読売文学賞（2017年）'],
+        winningWork: '虚人の星',
+        style: '冷戦末期の1980年代に「サヨク」「模造人間」などの軽快なアイロニーで登場し、政治・歴史・恋愛を壮大なスケールで描く。',
+        recommended: [
+          { title: '優しいサヨクのための嬉遊曲', desc: '80年代青春文学の金字塔となったデビュー作。' },
+          { title: '夢使い レンタルチャイルドの新二都物語', desc: '野間文芸新人賞受賞の現代寓話。' },
+          { title: '虚人の星', desc: '読売文学賞受賞の現代日本政治風刺長編。' }
+        ]
+      },
+      {
+        id: 'kawabata_yasunari',
+        name: '川端 康成',
+        furigana: 'かわばた やすなり',
+        era: '1899–1972・日本初のノーベル文学賞',
+        primaryAward: 'noma_grand',
+        awards: ['ノーベル文学賞（1968年）', '第5回 野間文芸賞（1952年）', '第14回 毎日出版文化賞', '文化勲章'],
+        winningWork: '山の音',
+        style: '日本の伝統美と「末期の眼」による鋭い感覚描写、そして儚い命への哀切を研ぎ澄まされた日本語で極限まで高めた近代文学の巨匠。',
+        recommended: [
+          { title: '雪国', desc: '「国境の長いトンネルを抜けると雪国であった」——日本の美意識の結晶。' },
+          { title: '山の音', desc: '鎌倉に暮らす老人の家族への眼差しと死の予感を描いた野間文芸賞受賞作。' },
+          { title: '伊豆の踊子', desc: '旅芸人の少女との淡い交流を描いた青春文学の不朽の名作。' }
+        ]
+      },
+      {
+        id: 'tanizaki_junichiro',
+        name: '谷崎 潤一郎',
+        furigana: 'たにざき じゅんいちろう',
+        era: '1886–1965・唯美主義の巨匠',
+        primaryAward: 'noma_grand',
+        awards: ['第1回 毎日出版文化賞（1947年）', '朝日文化賞', '文化勲章'],
+        winningWork: '細雪',
+        style: '官能とマゾヒズムの唯美主義から出発し、関西移住後は古典日本の陰翳と物語の豊饒さを極めた日本近代文学の最高峰。',
+        recommended: [
+          { title: '細雪', desc: '昭和戦前の大阪・芦屋を舞台に蒔岡家四姉妹の華やかな日常と時代の移ろいを描く大河名作。' },
+          { title: '春琴抄', desc: '盲目の琴三味線師匠・春琴と弟子・佐助の究極の献身を描く耽美文学の極致。' },
+          { title: '陰翳礼讃', desc: '日本建築と暗がりの美学を語った不朽の随筆。' }
+        ]
+      },
+      {
+        id: 'dazai_osamu',
+        name: '太宰 治',
+        furigana: 'だざい おさむ',
+        era: '1909–1948・無頼派の魂',
+        primaryAward: 'magazine_new',
+        awards: ['第4回 北村透谷記念文学賞（1940年）', '※芥川賞候補（第1回・第2回）'],
+        winningWork: '人間失格',
+        style: '道化と自意識の苦悩、弱者への深い共感をユーモアと祈りを込めた独白体で描き、世代を超えて読み継がれる近代文学の象徴。',
+        recommended: [
+          { title: '人間失格', desc: '「恥の多い生涯を送って来ました」——人間の弱さと純粋さを突きつける永遠のベストセラー。' },
+          { title: '斜陽', desc: '戦後の没落貴族の母と娘の革命と恋を描いた代表作。' },
+          { title: 'お伽草紙', desc: '空襲警報の防空壕で書かれたユーモアと哀愁に満ちた名作短編集。' }
+        ]
+      },
+      {
+        id: 'akutagawa_ryunosuke',
+        name: '芥川 龍之介',
+        furigana: 'あくたがわ りゅうのすけ',
+        era: '1892–1927・理知と技巧の短編の名手',
+        primaryAward: 'akutagawa',
+        awards: ['芥川龍之介賞の由来となった近代文学の巨匠'],
+        winningWork: '羅生門・鼻',
+        style: '今昔物語集などの古典から題材を採り、人間のエゴイズムや芸術至上主義を冷徹な知性と完璧な構成力で描き出した短編小説の巨匠。',
+        recommended: [
+          { title: '羅生門・鼻', desc: '平安末期の荒廃した京を舞台に人間のエゴイズムを鮮烈に描いた代表作。' },
+          { title: '地獄変', desc: '芸術の完成のために娘の死さえも描き切る絵師の狂気を描く傑作。' },
+          { title: '歯車', desc: '晩年の研ぎ澄まされた神経と幻覚を刻んだ遺作。' }
+        ]
+      },
+      {
+        id: 'izumi_kyoka',
+        name: '泉 鏡花',
+        furigana: 'いずみ きょうか',
+        era: '1873–1939・幻想と浪漫の巨匠',
+        primaryAward: 'kyoka_ito',
+        awards: ['泉鏡花文学賞の由来となった幻想文学の祖'],
+        winningWork: '高野聖',
+        style: '江戸戯作の粋と幽玄な幻想美が融合した華麗な文体で、異界の美女や怪異、純粋な愛を描き、現代の作家たちにも絶大な影響を与える。',
+        recommended: [
+          { title: '高野聖', desc: '飛騨の山中で迷い込んだ旅僧と妖艶な美女の一夜を描く幻想文学の金字塔。' },
+          { title: '草迷宮', desc: '失われた手毬唄を求めて迷宮のような屋敷に辿り着く夢幻の物語。' }
+        ]
+      },
+      {
+        id: 'asai_ryo',
+        name: '朝井 リョウ',
+        furigana: 'あさい りょう',
+        era: '1989年生・現代自意識の解剖者',
+        primaryAward: 'magazine_new',
+        awards: ['第22回 小説すばる新人賞（2009年）', '第148回 直木賞（2013年）', '第34回 柴田錬三郎賞（2021年）'],
+        winningWork: '正欲',
+        style: 'SNS時代の人間関係や「多様性」の裏に潜む同調圧力、自意識の闇を鋭い構成力とエンタメ性で描き切る平成生まれ初の直木賞作家。',
+        recommended: [
+          { title: '正欲', desc: '「多様性」という言葉からこぼれ落ちる人々の孤独を突きつける柴田錬三郎賞受賞作。' },
+          { title: '桐島、部活やめるってよ', desc: 'スター部員の退部をきっかけにスクールカーストが揺らぐ青春小説の金字塔。' },
+          { title: '何者', desc: '就活生のSNS上の表と裏を描いた直木賞受賞作。' }
+        ]
+      },
+      {
+        id: 'tsujimura_mizuki',
+        name: '辻村 深月',
+        furigana: 'つじむら みづき',
+        era: '1980年生・心の闇と希望の物語',
+        primaryAward: 'magazine_new',
+        awards: ['第31回 メフィスト賞（2004年）', '第147回 直木賞（2012年）', '第15回 本屋大賞（2018年）', '第32回 吉川英治文学新人賞'],
+        winningWork: 'かがみの孤城',
+        style: '思春期の痛みや人間の心の奥底に潜む嫉妬・孤独を驚異的な解像度で描きながら、最後には必ず温かい希望へと導く。',
+        recommended: [
+          { title: 'かがみの孤城', desc: '学校に居場所をなくした7人の中学生が鏡の中の城で出会う本屋大賞受賞の感動作。' },
+          { title: '鍵のない夢を見る', desc: '地方都市で生きる女性たちの小さな欲望と破綻を描いた直木賞受賞作。' }
+        ]
+      },
+      {
+        id: 'miyashita_natsu',
+        name: '宮下 奈都',
+        furigana: 'みやした なつ',
+        era: '1967年生・澄み切った温もりの物語',
+        primaryAward: 'magazine_new',
+        awards: ['第98回 文学界新人賞佳作（2004年）', '第13回 本屋大賞（2016年）'],
+        winningWork: '羊と鋼の森',
+        style: '福井県を拠点に、日々の暮らしのなかの小さな奇跡や、ひたむきに生きる人々の誠実さを澄み切った文体で描き出す。',
+        recommended: [
+          { title: '羊と鋼の森', desc: 'ピアノ調律師の青年の成長を森の息吹とともに描いた本屋大賞受賞作。' },
+          { title: '静かな雨', desc: '記憶を失い続ける女性と青年の静かで深い愛を描いたデビュー作。' }
+        ]
+      },
+      {
+        id: 'yamazaki_naocola',
+        name: '山崎 ナオコーラ',
+        furigana: 'やまざき なおこーら',
+        era: '1978年生・軽やかな恋愛と家族観',
+        primaryAward: 'magazine_new',
+        awards: ['第41回 文藝賞（2004年）', '第26回 島清恋愛文学賞（2020年）'],
+        winningWork: '人のセックスを笑うな',
+        style: '既存の「男らしさ・女らしさ」や家族の型にとらわれない自由な関係性を、ユーモラスで風通しのよい文体で描き出す。',
+        recommended: [
+          { title: '人のセックスを笑うな', desc: '20歳年上の美術講師と19歳の美大生の自然体な恋愛を描いた文藝賞受賞作。' },
+          { title: '美しい距離', desc: '余命宣告を受けた妻と夫の穏やかな日々を描いた島清恋愛文学賞受賞作。' }
+        ]
+      },
+      {
+        id: 'morimi_tomihiko',
+        name: '森見 登美彦',
+        furigana: 'もりみ とみひこ',
+        era: '1979年生・京都ファンタジーの鬼才',
+        primaryAward: 'kyoka_ito',
+        awards: ['第15回 日本ファンタジーノベル大賞（2003年）', '第20回 山本周五郎賞（2007年）', '第48回 泉鏡花文学賞（2020年）'],
+        winningWork: '夜は短し歩けよ乙女',
+        style: '京都を舞台に、妄想豊かな大学生や狸、天狗が繰り広げる奇想天外でユーモラスな冒険譚を格調高い文体で描き出す。',
+        recommended: [
+          { title: '夜は短し歩けよ乙女', desc: '京都の夜を駆け巡る先輩と後輩の恋を描いた山本周五郎賞受賞の代表作。' },
+          { title: '四畳半タイムマシンブルース', desc: '泉鏡花文学賞受賞の痛快SF青春譚。' },
+          { title: '有頂天家族', desc: '人間・狸・天狗が三つ巴で暮らす京都の愛おしい家族の物語。' }
+        ]
+      },
+      {
+        id: 'nishi_kanako',
+        name: '西 加奈子',
+        furigana: 'にし かなこ',
+        era: '1977年生・圧倒的生命力の文学',
+        primaryAward: 'magazine_new',
+        awards: ['第152回 直木賞（2015年）', '第28回 織田作之助賞（2012年）', '第1回 河合隼雄物語賞（2013年）'],
+        winningWork: 'サラバ！',
+        style: '大阪のユーモアとイラン・エジプトなど世界を旅する視点を持ち、どんなに傷ついても生きようとする人間の生命力を全力で肯定する。',
+        recommended: [
+          { title: 'サラバ！', desc: 'イラン・大阪・エジプトを巡りながら自己を肯定していく直木賞受賞の傑作大長編。' },
+          { title: 'ふくわらい', desc: '河合隼雄物語賞受賞。編集者の女性が笑顔を取り戻すまでを描く名作。' },
+          { title: '漁港の肉子ちゃん', desc: '漁港で暮らす破天荒な母としっかり者の娘の愛おしい日々を描く感動作。' }
+        ]
+      },
+      {
+        id: 'isaka_kotaro',
+        name: '伊坂 幸太郎',
+        furigana: 'いさか こうたろう',
+        era: '1971年生・伏線とユーモアの魔術師',
+        primaryAward: 'magazine_new',
+        awards: ['第13回 新潮ミステリー倶楽部賞（2000年）', '第21回 山本周五郎賞（2008年）', '第5回 本屋大賞（2008年）'],
+        winningWork: 'ゴールデンスランバー',
+        style: '仙台を拠点に、軽妙な会話劇、鮮やかな伏線回収、そして暴力にユーモアと知性で立ち向かう独自の物語世界を築いた。',
+        recommended: [
+          { title: 'ゴールデンスランバー', desc: '首相暗殺犯に仕立てられた男の逃亡劇を描く本屋大賞＆山本周五郎賞受賞の最高傑作。' },
+          { title: 'アヒルと鴨のコインロッカー', desc: '本屋襲撃計画をめぐる切なく鮮やかな吉川英治文学新人賞受賞作。' }
+        ]
+      },
+      {
+        id: 'yuzuki_asako',
+        name: '柚木 麻子',
+        furigana: 'ゆずき あさこ',
+        era: '1981年生・シスターフッドと食の文学',
+        primaryAward: 'magazine_new',
+        awards: ['第88回 オール讀物新人賞（2008年）', '第28回 山本周五郎賞（2015年）'],
+        winningWork: 'BUTTER',
+        style: '女性同士の連帯（シスターフッド）や食への情熱を通じて、社会の抑圧を爽快に跳ね返す力強い物語を生み出し、海外でも大ブレイク。',
+        recommended: [
+          { title: 'BUTTER', desc: '連続不審死事件の容疑者と女性記者の食を通じた対決を描き、英国でも大ヒットした傑作。' },
+          { title: 'ナイルパーチの女子会', desc: '大人の女性の友情と執着をスリリングに描いた山本周五郎賞受賞作。' }
+        ]
+      },
+      {
+        id: 'shion_miura',
+        name: '三浦 しをん',
+        furigana: 'みうら しをん',
+        era: '1976年生・温かな人間賛歌とユーモア',
+        primaryAward: 'magazine_new',
+        awards: ['第135回 直木賞（2006年）', '第9回 本屋大賞（2012年）', '第15回 織田作之助賞（2015年）'],
+        winningWork: '舟を編む',
+        style: '地方都市の便利屋、辞書編集部、林業など、何かにひたむきに取り組む人々の絆を軽妙なユーモアと深い愛情で描き出す。',
+        recommended: [
+          { title: '舟を編む', desc: '新しい辞書『大渡海』の完成に情熱を注ぐ編集者たちを描いた本屋大賞受賞の国民的名作。' },
+          { title: 'まほろ駅前多田便利軒', desc: 'バツイチの便利屋と高校時代の同級生の奇妙な共同生活を描いた直木賞受賞作。' }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. STATE MANAGEMENT & LOCAL STORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      COLLECTED: 'sakka_gacha_collected_v1',
+      READING: 'sakka_gacha_reading_v1',
+      MUTED: 'sakka_gacha_muted_v1'
+    };
+
+    let state = {
+      collectionFilter: 'all',
+      collectionSearch: '',
+      onlyUnlocked: false,
+      collectedIds: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.COLLECTED) || '[]')),
+      readingList: JSON.parse(localStorage.getItem(STORAGE_KEYS.READING) || '[]'),
+      isMuted: JSON.parse(localStorage.getItem(STORAGE_KEYS.MUTED) || 'false'),
+      isAnimating: false,
+      currentAuthor: null,
+      wikiCache: {}
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.COLLECTED, JSON.stringify([...state.collectedIds]));
+    function getFilteredAuthors() {
+      // Gacha pulls are 100% random across the entire database
+      return AUTHORS;
+    }
+
+    /**
+     * =========================================================================
+     * 4. WEB AUDIO API SYNTHESIZER SOUND EFFECTS
+     * =========================================================================
+     */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (state.isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      if (type === 'crank') {
+        // Mechanical ratchet clicks (4 rapid clicks)
+        for (let i = 0; i < 4; i++) {
+          const t = now + i * 0.11;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190 + i * 35, t);
+          osc.frequency.exponentialRampToValueAtTime(75, t + 0.06);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.07);
+        }
+      } else if (type === 'drop') {
+        // Capsule plastic bounce thud
+        const bounces = [0, 0.22, 0.38];
+        bounces.forEach((offset, idx) => {
+          const t = now + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240 - idx * 30, t);
+          osc.frequency.exponentialRampToValueAtTime(65, t + 0.12);
+          gain.gain.setValueAtTime(0.28 / (idx + 1), t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.14);
+        });
+      } else if (type === 'open') {
+        // Capsule pop + literary chime arpeggio
+        const popOsc = ctx.createOscillator();
+        const popGain = ctx.createGain();
+        popOsc.type = 'sine';
+        popOsc.frequency.setValueAtTime(320, now);
+        popOsc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+        popGain.gain.setValueAtTime(0.22, now);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        popOsc.connect(popGain);
+        popGain.connect(ctx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.11);
+
+        // Chime notes (Japanese pentatonic / warm major9)
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const t = now + 0.06 + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.56);
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. CONFETTI PARTICLE BURST ON CAPSULE OPEN
+     * =========================================================================
+     */
+    function triggerConfetti(primaryColor) {
+      const canvas = document.getElementById('confetti-canvas');
+      const container = document.getElementById('stage-container');
+      canvas.width = container.offsetWidth;
+      canvas.height = container.offsetHeight;
+      const ctx = canvas.getContext('2d');
+
+      const colors = [primaryColor, '#F6D365', '#C83C2B', '#FAF6F0', '#34D399', '#818CF8'];
+      const particles = Array.from({ length: 55 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2 - 20,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.65) * 13,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 15,
+        alpha: 1
+      }));
+
+      let frame = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.vx *= 0.97;
+          p.rot += p.vRot;
+          p.alpha -= 0.016;
+
+          if (p.alpha > 0) {
+            active = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (active && frame < 90) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI INITIALIZATION & HELPER FUNCTIONS
+     * =========================================================================
+     */
+    function getAwardMeta(awardId) {
+      return AWARDS.find(a => a.id === awardId) || AWARDS[0];
+    }
+
+    function getFilteredAuthors(awardId = state.selectedAward) {
+      if (awardId === 'all') return AUTHORS;
+      return AUTHORS.filter(a => a.primaryAward === awardId);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function updateHeaderBadges() {
+      document.getElementById('collection-badge').textContent = `${state.collectedIds.size}/${AUTHORS.length}`;
+      document.getElementById('reading-badge').textContent = state.readingList.length;
+      const soundIcon = document.getElementById('sound-icon');
+      soundIcon.className = state.isMuted ? 'fa-solid fa-volume-xmark text-sm text-rose-500' : 'fa-solid fa-volume-high text-sm';
+    }
+
+    function renderAwardFilters() {
+      const container = document.getElementById('award-filters');
+      container.innerHTML = AWARDS.map(award => {
+        const isSelected = state.selectedAward === award.id;
+        const count = award.id === 'all' ? AUTHORS.length : AUTHORS.filter(a => a.primaryAward === award.id).length;
+        return `
+          <button
+            data-award="${award.id}"
+            class="award-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+              isSelected
+                ? 'bg-[#1E1B18] text-[#FAF6F0] border-[#1E1B18] shadow-sm'
+                : 'bg-white text-[#4A433C] border-[#D8CCB8] hover:border-[#1E1B18]'
+            }">
+            <span class="w-2.5 h-2.5 rounded-full ${award.dotClass}"></span>
+            <span>${award.name}</span>
+            <span class="opacity-70 text-[10px]">(${count})</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('pool-count-label').textContent = `対象: ${getFilteredAuthors().length}作家`;
+
+      container.querySelectorAll('.award-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedAward = btn.dataset.award;
+          renderAwardFilters();
+          populateDomeCapsules();
+        });
+      });
+    }
+
+    function renderLegend() {
+      document.getElementById('pool-count-label').textContent = `収録: 全${AUTHORS.length}作家`;
+      const grid = document.getElementById('legend-grid');
+      grid.innerHTML = AWARDS.filter(a => a.id !== 'all').map(a => `
+        <div class="flex items-center gap-1.5 text-[#4A433C]">
+          <span class="w-3 h-3 rounded-full shrink-0 ${a.dotClass} border border-black/10"></span>
+          <span class="truncate">${a.shortName}</span>
+        </div>
+      `).join('');
+    }
+
+    function populateDomeCapsules() {
+      const dome = document.getElementById('dome-capsules');
+      const poolAwards = AWARDS.filter(a => a.id !== 'all');
+
+      // Create 19 visual capsules piled neatly at the bottom of the dome
+      const positions = [
+        { left: '8%', bottom: '4%', rot: -18 },
+        { left: '24%', bottom: '2%', rot: 12 },
+        { left: '42%', bottom: '3%', rot: -8 },
+        { left: '59%', bottom: '2%', rot: 22 },
+        { left: '75%', bottom: '5%', rot: -15 },
+        { left: '14%', bottom: '21%', rot: 25 },
+        { left: '32%', bottom: '20%', rot: -20 },
+        { left: '50%', bottom: '22%', rot: 10 },
+        { left: '68%', bottom: '20%', rot: -24 },
+        { left: '10%', bottom: '38%', rot: -12 },
+        { left: '27%', bottom: '39%', rot: 16 },
+        { left: '45%', bottom: '38%', rot: -6 },
+        { left: '63%', bottom: '39%', rot: 19 },
+        { left: '76%', bottom: '36%', rot: -28 },
+        { left: '20%', bottom: '55%', rot: 14 },
+        { left: '39%', bottom: '56%', rot: -17 },
+        { left: '57%', bottom: '55%', rot: 9 },
+        { left: '30%', bottom: '70%', rot: -10 },
+        { left: '49%', bottom: '71%', rot: 21 }
+      ];
+
+      dome.innerHTML = positions.map((pos, idx) => {
+        const award = poolAwards[idx % poolAwards.length];
+        return `
+          <div
+            class="capsule-mini capsule-float w-11 h-11 absolute"
+            style="left: ${pos.left}; bottom: ${pos.bottom}; --rot: ${pos.rot}deg; background: ${award.capsuleGradient}; animation-delay: ${(idx % 5) * 0.35}s;">
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 7. GACHA ROLLING & CAPSULE OPENING FLOW
+     * =========================================================================
+     */
+    function rollSingleGacha() {
+      if (state.isAnimating) return;
+      const pool = getFilteredAuthors();
+      if (!pool.length) return;
+
+      state.isAnimating = true;
+      playSound('crank');
+
+      // Animate crank & shake machine
+      const machine = document.getElementById('gacha-machine');
+      const crankBar = document.getElementById('crank-bar');
+      machine.classList.remove('animate-shake');
+      crankBar.classList.remove('animate-crank');
+      void machine.offsetWidth;
+      machine.classList.add('animate-shake');
+      crankBar.classList.add('animate-crank');
+
+      // Pick random author
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.currentAuthor = chosen;
+      const awardMeta = getAwardMeta(chosen.primaryAward);
+
+      // Show mini capsule in chute
+      const chute = document.getElementById('chute-capsule-preview');
+      chute.innerHTML = `<div class="capsule-mini w-11 h-11" style="background: ${awardMeta.capsuleGradient};"></div>`;
+      chute.classList.remove('opacity-0');
+
+      setTimeout(() => {
+        playSound('drop');
+        chute.classList.add('opacity-0');
+
+        // Switch right stage to Dropped Capsule state
+        document.getElementById('stage-idle').classList.add('hidden');
+        document.getElementById('stage-card').classList.add('hidden');
+        document.getElementById('stage-ten-pull').classList.add('hidden');
+
+        const stageCapsule = document.getElementById('stage-capsule');
+        const interactiveCap = document.getElementById('interactive-capsule');
+        const capBottom = document.getElementById('capsule-bottom-half');
+        const capHint = document.getElementById('capsule-award-hint');
+
+        interactiveCap.classList.remove('capsule-cracked', 'animate-capsule-drop');
+        void interactiveCap.offsetWidth;
+        interactiveCap.classList.add('animate-capsule-drop');
+
+        capBottom.style.background = awardMeta.capsuleGradient;
+        capHint.className = `px-3.5 py-1 rounded-full text-xs font-bold mb-5 shadow-sm border ${awardMeta.badgeBg}`;
+        capHint.textContent = `${awardMeta.name} カプセル`;
+
+        stageCapsule.classList.remove('hidden');
+        stageCapsule.classList.add('flex');
+        state.isAnimating = false;
+      }, 620);
+    }
+
+    function openDroppedCapsule() {
+      const author = state.currentAuthor;
+      if (!author) return;
+
+      const interactiveCap = document.getElementById('interactive-capsule');
+      if (interactiveCap.classList.contains('capsule-cracked')) return;
+
+      interactiveCap.classList.add('capsule-cracked');
+      playSound('open');
+
+      const awardMeta = getAwardMeta(author.primaryAward);
+      triggerConfetti(awardMeta.colorHex);
+
+      // Record in collection
+      const isNew = !state.collectedIds.has(author.id);
+      state.collectedIds.add(author.id);
+      saveState();
+
+      setTimeout(() => {
+        document.getElementById('stage-capsule').classList.add('hidden');
+        document.getElementById('stage-capsule').classList.remove('flex');
+        renderAuthorCard(author, isNew);
+      }, 460);
+    }
+
+    function rollTenGacha() {
+      if (state.isAnimating) return;
+      const pool = getFilteredAuthors();
+      if (!pool.length) return;
+
+      state.isAnimating = true;
+      playSound('crank');
+
+      const machine = document.getElementById('gacha-machine');
+      const crankBar = document.getElementById('crank-bar');
+      machine.classList.remove('animate-shake');
+      crankBar.classList.remove('animate-crank');
+      void machine.offsetWidth;
+      machine.classList.add('animate-shake');
+      crankBar.classList.add('animate-crank');
+
+      // Sample 10 authors (without duplicates if pool >= 10)
+      const results = [];
+      const tempPool = [...pool];
+      for (let i = 0; i < 10; i++) {
+        if (tempPool.length === 0) tempPool.push(...pool);
+        const idx = Math.floor(Math.random() * tempPool.length);
+        const picked = tempPool.splice(idx, 1)[0];
+        const isNew = !state.collectedIds.has(picked.id);
+        state.collectedIds.add(picked.id);
+        results.push({ author: picked, isNew });
+      }
+      saveState();
+
+      setTimeout(() => {
+        playSound('open');
+        triggerConfetti('#C59B27');
+
+        document.getElementById('stage-idle').classList.add('hidden');
+        document.getElementById('stage-capsule').classList.add('hidden');
+        document.getElementById('stage-capsule').classList.remove('flex');
+        document.getElementById('stage-card').classList.add('hidden');
+
+        const tenStage = document.getElementById('stage-ten-pull');
+        tenStage.classList.remove('hidden');
+        tenStage.innerHTML = `
+          <div class="animate-card-reveal">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif-jp font-extrabold text-lg text-[#1E1B18]">
+                <i class="fa-solid fa-sparkles text-[#C59B27] mr-1.5"></i>10連ガチャ結果
+              </h3>
+              <span class="text-xs text-[#6E655D]">作家タップで詳細・おすすめ作品を表示</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              ${results.map(({ author, isNew }) => {
+                const meta = getAwardMeta(author.primaryAward);
+                return `
+                  <button
+                    data-author-id="${author.id}"
+                    class="ten-pull-item literary-card rounded-2xl p-2.5 text-left hover:border-[#C59B27] hover:-translate-y-0.5 transition flex flex-col justify-between relative cursor-pointer">
+                    ${isNew ? '<span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#C83C2B] text-white rounded-full shadow">NEW</span>' : ''}
+                    <div>
+                      <div class="flex items-center gap-1.5 mb-1.5">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background: ${meta.capsuleGradient};"></span>
+                        <span class="text-[10px] font-bold text-[#6E655D] truncate">${meta.shortName}</span>
+                      </div>
+                      <p class="font-serif-jp font-bold text-sm text-[#1E1B18] leading-snug">${author.name}</p>
+                      <p class="text-[10px] text-[#6E655D] mt-0.5 truncate">『${author.winningWork}』</p>
+                    </div>
+                    <span class="mt-2 text-[10px] text-[#C59B27] font-bold flex items-center gap-0.5">
+                      詳細 <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="mt-4 flex justify-center">
+              <button id="btn-ten-again" class="px-5 py-2 rounded-full bg-[#1E1B18] text-[#F6D365] font-serif-jp font-bold text-xs sm:text-sm shadow hover:bg-[#332E29] transition cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i>もう一回10連を回す
+              </button>
+            </div>
+          </div>
+        `;
+
+        tenStage.querySelectorAll('.ten-pull-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = AUTHORS.find(a => a.id === btn.dataset.authorId);
+            if (target) {
+              tenStage.classList.add('hidden');
+              renderAuthorCard(target, false, true);
+            }
+          });
+        });
+
+        document.getElementById('btn-ten-again').addEventListener('click', rollTenGacha);
+        state.isAnimating = false;
+      }, 650);
+    }
+
+    /**
+     * =========================================================================
+     * 8. AUTHOR CARD RENDERING & WIKIPEDIA API LIVE SUMMARY
+     * =========================================================================
+     */
+    function isBookSaved(authorName, bookTitle) {
+      return state.readingList.some(item => item.author === authorName && item.title === bookTitle);
+    }
+
+    function toggleReadingBook(authorName, bookTitle, desc) {
+      const idx = state.readingList.findIndex(item => item.author === authorName && item.title === bookTitle);
+      if (idx >= 0) {
+        state.readingList.splice(idx, 1);
+        showToast(`『${bookTitle}』をリストから解除しました`);
+      } else {
+        state.readingList.unshift({
+          author: authorName,
+          title: bookTitle,
+          desc,
+          addedAt: new Date().toLocaleDateString('ja-JP')
+        });
+        showToast(`『${bookTitle}』を読みたい本に追加しました`);
+      }
+      saveState();
+    }
+
+    function renderAuthorCard(author, isNew = false, fromTenPull = false) {
+      const cardStage = document.getElementById('stage-card');
+      const meta = getAwardMeta(author.primaryAward);
+      const cleanWikiTitle = author.name.replace(/\s+/g, '');
+      const wikiUrl = `https://ja.wikipedia.org/wiki/${encodeURIComponent(cleanWikiTitle)}`;
+      const bookSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(author.name + ' ' + author.winningWork + ' 本')}`;
+
+      cardStage.classList.remove('hidden');
+      cardStage.innerHTML = `
+        <div class="literary-card rounded-3xl p-5 sm:p-6 animate-card-reveal relative">
+          <!-- Top Badges -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold border ${meta.badgeBg}">
+                ${meta.name}
+              </span>
+              ${isNew ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C83C2B] text-white shadow-xs">初獲得 NEW!</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F3ECE1] text-[#6E655D]">図鑑登録済</span>'}
+            </div>
+            <span class="text-xs text-[#6E655D] font-medium">${author.era}</span>
+          </div>
+
+          <!-- Author Name & Furigana -->
+          <div class="border-b border-[#E5DCCF] pb-3.5 mb-4">
+            <p class="text-xs text-[#6E655D] tracking-widest mb-0.5">${author.furigana}</p>
+            <h2 class="font-serif-jp font-extrabold text-2xl sm:text-3xl text-[#1E1B18] tracking-wide">
+              ${author.name}
+            </h2>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${author.awards.map(aw => `
+                <span class="inline-flex items-center gap-1 text-[11px] bg-[#FAF6F0] border border-[#DFD3C3] px-2.5 py-0.5 rounded-md text-[#4A433C]">
+                  <i class="fa-solid fa-award text-[#C59B27]"></i> ${aw}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Author Style & Live Wikipedia Summary -->
+          <div class="mb-4 space-y-2.5">
+            <div>
+              <h3 class="text-xs font-bold text-[#6E655D] mb-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-nib text-[#C59B27]"></i> 作風・特徴
+              </h3>
+              <p class="text-sm text-[#2D2824] leading-relaxed">${author.style}</p>
+            </div>
+
+            <!-- Wikipedia Live Extract Box -->
+            <div class="bg-[#F7F2E9] rounded-2xl p-3 border border-[#E5DCCF]">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold text-[#5C554E] flex items-center gap-1.5">
+                  <i class="fa-brands fa-wikipedia-w"></i> Wikipedia 概要
+                </span>
+                <a href="${wikiUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#1D4ED8] hover:underline flex items-center gap-1">
+                  記事を開く <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+              </div>
+              <p id="wiki-live-extract" class="text-xs text-[#5C554E] leading-relaxed">
+                Wikipediaから最新概要を取得中...
+              </p>
+            </div>
+          </div>
+
+          <!-- Recommended Works -->
+          <div class="mb-5">
+            <h3 class="text-xs font-bold text-[#6E655D] mb-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-book text-[#C83C2B]"></i> おすすめ作品（タップで読みたい本に保存）
+            </h3>
+            <div class="space-y-2">
+              ${author.recommended.map((book, bIdx) => {
+                const saved = isBookSaved(author.name, book.title);
+                return `
+                  <div class="bg-white rounded-2xl p-3 border border-[#E5DCCF] hover:border-[#C59B27] transition flex items-start justify-between gap-3">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-serif-jp font-bold text-sm sm:text-base text-[#1E1B18]">『${book.title}』</span>
+                        ${book.title === author.winningWork ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">受賞作</span>' : ''}
+                      </div>
+                      <p class="text-xs text-[#5C554E] mt-1 leading-relaxed">${book.desc}</p>
+                    </div>
+                    <button
+                      data-book-idx="${bIdx}"
+                      class="btn-save-book shrink-0 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
+                        saved
+                          ? 'bg-[#C83C2B] text-white border-[#C83C2B]'
+                          : 'bg-[#FAF6F0] text-[#4A433C] border-[#D8CCB8] hover:border-[#C83C2B]'
+                      }">
+                      <i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i>
+                      <span>${saved ? '保存済' : '保存'}</span>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5DCCF]">
+            <div class="flex items-center gap-2">
+              ${fromTenPull ? `
+                <button id="btn-back-ten" class="px-3.5 py-2 rounded-xl bg-[#F3ECE1] hover:bg-[#E6DCCB] text-xs font-bold text-[#1E1B18] transition cursor-pointer">
+                  <i class="fa-solid fa-arrow-left mr-1"></i>10連一覧へ戻る
+                </button>
+              ` : ''}
+              <a href="${bookSearchUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white border border-[#D8CCB8] hover:border-[#1E1B18] text-xs font-bold text-[#1E1B18] transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-magnifying-glass"></i> 作品を探す
+              </a>
+            </div>
+
+            <button id="btn-card-pull-again" class="px-4 py-2 rounded-xl bg-[#1E1B18] hover:bg-[#332E29] text-[#F6D365] font-serif-jp font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-rotate-right"></i> 次の作家を引く
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Bind save book buttons
+      cardStage.querySelectorAll('.btn-save-book').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const book = author.recommended[Number(btn.dataset.bookIdx)];
+          toggleReadingBook(author.name, book.title, book.desc);
+          renderAuthorCard(author, false, fromTenPull);
+        });
+      });
+
+      const backTenBtn = document.getElementById('btn-back-ten');
+      if (backTenBtn) {
+        backTenBtn.addEventListener('click', () => {
+          cardStage.classList.add('hidden');
+          document.getElementById('stage-ten-pull').classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('btn-card-pull-again').addEventListener('click', rollSingleGacha);
+
+      // Fetch live Japanese Wikipedia summary
+      fetchWikipediaSummary(author);
+    }
+
+    async function fetchWikipediaSummary(author) {
+      const el = document.getElementById('wiki-live-extract');
+      if (!el) return;
+
+      const cleanTitle = author.name.replace(/\s+/g, '');
+      if (state.wikiCache[cleanTitle]) {
+        el.textContent = state.wikiCache[cleanTitle];
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`);
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        if (data && data.extract) {
+          const trimmed = data.extract.length > 175 ? data.extract.slice(0, 175) + '…' : data.extract;
+          state.wikiCache[cleanTitle] = trimmed;
+          if (document.getElementById('wiki-live-extract')) {
+            document.getElementById('wiki-live-extract').textContent = trimmed;
+          }
+        } else {
+          throw new Error('No extract');
+        }
+      } catch (err) {
+        if (document.getElementById('wiki-live-extract')) {
+          document.getElementById('wiki-live-extract').textContent =
+            `${author.name}（${author.furigana}）は日本の小説家。主な受賞歴に${author.awards.join('、')}などがある。`;
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. COLLECTION BOOK (作家図鑑) & READING LIST MODALS
+     * =========================================================================
+     */
+    function openCollectionModal() {
+      const modal = document.getElementById('modal-collection');
+      modal.classList.remove('hidden');
+      renderCollectionContent();
+    }
+
+    function renderCollectionContent() {
+      const total = AUTHORS.length;
+      const count = state.collectedIds.size;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('collection-progress-text').textContent = `発見済み: ${count} / ${total} 作家 (${pct}%)`;
+
+      const filterBar = document.getElementById('collection-filter-bar');
+      filterBar.innerHTML = AWARDS.map(aw => {
+        const active = state.collectionFilter === aw.id;
+        return `
+          <button
+            data-col-award="${aw.id}"
+            class="col-filter-btn px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 cursor-pointer ${
+              active ? 'bg-[#1E1B18] text-white border-[#1E1B18]' : 'bg-white text-[#5C554E] border-[#D8CCB8] hover:border-[#1E1B18]'
+            }">
+            <span class="w-2 h-2 rounded-full ${aw.dotClass}"></span>
+            <span>${aw.shortName}</span>
+          </button>
+        `;
+      }).join('');
+
+      filterBar.querySelectorAll('.col-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.collectionFilter = btn.dataset.colAward;
+          renderCollectionContent();
+        });
+      });
+
+      const activeAwardObj = getAwardMeta(state.collectionFilter);
+      const query = state.collectionSearch.trim().toLowerCase();
+
+      const list = AUTHORS.filter(author => {
+        const unlocked = state.collectedIds.has(author.id);
+        if (state.onlyUnlocked && !unlocked) return false;
+
+        // Match award category across ALL won awards of the author
+        if (state.collectionFilter !== 'all') {
+          const matchesPrimary = author.primaryAward === state.collectionFilter;
+          const matchesAnyAward = author.awards.some(awText =>
+            activeAwardObj.keywords.some(kw => awText.includes(kw))
+          );
+          if (!matchesPrimary && !matchesAnyAward) return false;
+        }
+
+        // Text search (only searches revealed details for unlocked authors so locked ones stay mystery)
+        if (query) {
+          if (!unlocked) return false;
+          const haystack = [
+            author.name,
+            author.furigana,
+            author.winningWork,
+            ...author.awards,
+            ...author.recommended.map(b => b.title)
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+
+        return true;
+      });
+
+      const grid = document.getElementById('collection-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 text-[#6E655D]">
+            <p class="text-sm font-medium">条件に一致する作家が見つかりませんでした</p>
+            <p class="text-xs mt-1">フィルタや検索キーワードを変更してお試しください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(author => {
+        const unlocked = state.collectedIds.has(author.id);
+        const meta = getAwardMeta(author.primaryAward);
+        if (unlocked) {
+          return `
+            <button
+              data-view-author="${author.id}"
+              class="col-author-card bg-white rounded-2xl p-3.5 border border-[#DFD3C3] hover:border-[#C59B27] text-left shadow-2xs transition flex flex-col justify-between cursor-pointer">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-[10px] text-[#6E655D] truncate">${author.era}</span>
+                  <span class="text-[10px] font-bold text-[#1E1B18] shrink-0">『${author.winningWork}』</span>
+                </div>
+                <p class="font-serif-jp font-extrabold text-base text-[#1E1B18]">${author.name}</p>
+                <!-- All won awards displayed clearly inside Zukan card -->
+                <div class="mt-2 flex flex-wrap gap-1">
+                  ${author.awards.map(aw => `
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#FAF6F0] text-[#4A433C] border border-[#E5DCCF]">
+                      <i class="fa-solid fa-award text-[#C59B27] text-[9px]"></i>${aw.replace(/（.*?）/g, '')}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+              <span class="mt-2.5 text-[11px] font-bold text-[#C59B27] flex items-center justify-between">
+                <span>詳細・おすすめ作品を見る</span>
+                <i class="fa-solid fa-chevron-right text-[9px]"></i>
+              </span>
+            </button>
+          `;
+        } else {
+          return `
+            <div class="bg-[#F1EAE0]/70 rounded-2xl p-3.5 border border-dashed border-[#D2C5B2] flex flex-col justify-between opacity-75">
+              <div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E5DCCF] text-[#7A7067]">${meta.shortName}系</span>
+                <p class="font-serif-jp font-bold text-base text-[#8C8177] mt-1.5">？？？</p>
+                <p class="text-[11px] text-[#9C9187] mt-1">未発見の作家です。ガチャを回して受賞歴と作品を解放しましょう。</p>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      grid.querySelectorAll('.col-author-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = AUTHORS.find(a => a.id === btn.dataset.viewAuthor);
+          if (target) {
+            document.getElementById('modal-collection').classList.add('hidden');
+            document.getElementById('stage-idle').classList.add('hidden');
+            document.getElementById('stage-capsule').classList.add('hidden');
+            document.getElementById('stage-ten-pull').classList.add('hidden');
+            renderAuthorCard(target, false, false);
+          }
+        });
+      });
+    }
+
+    function openReadingModal() {
+      const modal = document.getElementById('modal-reading');
+      modal.classList.remove('hidden');
+      renderReadingList();
+    }
+
+    function renderReadingList() {
+      const container = document.getElementById('reading-list-container');
+      if (state.readingList.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-[#6E655D]">
+            <i class="fa-regular fa-bookmark text-3xl mb-2 opacity-50"></i>
+            <p class="text-sm font-medium">まだ保存された作品がありません</p>
+            <p class="text-xs mt-1">作家カードのおすすめ作品から「保存」を押すとここに追加されます。</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.readingList.map((item, idx) => {
+        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(item.author + ' ' + item.title + ' 本')}`;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#DFD3C3] flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-[#6E655D]">${item.author}</span>
+              <h4 class="font-serif-jp font-bold text-base text-[#1E1B18]">『${item.title}』</h4>
+              <p class="text-xs text-[#5C554E] mt-1 leading-relaxed">${item.desc}</p>
+              <div class="mt-2 flex items-center gap-3">
+                <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#1D4ED8] hover:underline">
+                  書籍を検索 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+                <span class="text-[10px] text-[#8C8177]">追加日: ${item.addedAt}</span>
+              </div>
+            </div>
+            <button data-remove-idx="${idx}" class="btn-remove-reading w-8 h-8 rounded-full bg-[#FAF6F0] hover:bg-rose-100 text-[#6E655D] hover:text-rose-600 flex items-center justify-center shrink-0 transition cursor-pointer" title="削除">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-remove-reading').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.removeIdx);
+          state.readingList.splice(idx, 1);
+          saveState();
+          renderReadingList();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT LISTENERS & BOOTSTRAP
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderBadges();
+      renderLegend();
+      populateDomeCapsules();
+
+      // Gacha pull triggers
+      document.getElementById('btn-pull-1').addEventListener('click', rollSingleGacha);
+      document.getElementById('gacha-crank-btn').addEventListener('click', rollSingleGacha);
+      document.getElementById('btn-pull-10').addEventListener('click', rollTenGacha);
+
+      // Capsule open triggers
+      document.getElementById('interactive-capsule').addEventListener('click', openDroppedCapsule);
+      document.getElementById('interactive-capsule').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDroppedCapsule();
+        }
+      });
+      document.getElementById('btn-force-open').addEventListener('click', openDroppedCapsule);
+
+      // Modals & Collection Filters
+      document.getElementById('btn-open-collection').addEventListener('click', openCollectionModal);
+      document.getElementById('btn-close-collection').addEventListener('click', () => {
+        document.getElementById('modal-collection').classList.add('hidden');
+      });
+      document.getElementById('modal-collection').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-collection') e.target.classList.add('hidden');
+      });
+      document.getElementById('collection-search-input').addEventListener('input', (e) => {
+        state.collectionSearch = e.target.value;
+        renderCollectionContent();
+      });
+      document.getElementById('collection-only-unlocked').addEventListener('change', (e) => {
+        state.onlyUnlocked = e.target.checked;
+        renderCollectionContent();
+      });
+
+      document.getElementById('btn-open-reading').addEventListener('click', openReadingModal);
+      document.getElementById('btn-close-reading').addEventListener('click', () => {
+        document.getElementById('modal-reading').classList.add('hidden');
+      });
+      document.getElementById('modal-reading').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-reading') e.target.classList.add('hidden');
+      });
+
+      // Sound toggle
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        saveState();
+        showToast(state.isMuted ? '効果音をオフにしました' : '効果音をオンにしました');
+      });
+    });
+  </script>
+</body>
+</html>
